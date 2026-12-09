@@ -10,10 +10,28 @@ class Kategori extends Model
 {
     use SoftDeletes;
 
-    protected $fillable = ['kode', 'nama', 'min_margin', 'max_margin'];
+    protected $table = 'kategori';
 
-    public function produks(): HasMany
+    protected $primaryKey = 'id_kategori';
+
+    /** @var list<string> */
+    protected $fillable = [
+        'nama_kategori',
+        'margin_min',
+        'margin_max',
+    ];
+
+    /** @return array<string, string> */
+    protected function casts(): array
     {
-        return $this->hasMany(Produk::class);
+        return [
+            'margin_min' => 'decimal:2',
+            'margin_max' => 'decimal:2',
+        ];
+    }
+
+    public function barang(): HasMany
+    {
+        return $this->hasMany(Barang::class, 'id_kategori', 'id_kategori');
     }
 }

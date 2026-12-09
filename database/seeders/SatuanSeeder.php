@@ -11,8 +11,8 @@ class SatuanSeeder extends Seeder
     {
         $satuans = ['Strip', 'Botol', 'Tablet', 'Box', 'Tube', 'Sachet', 'Unit'];
 
-        foreach ($satuans as $nama) {
-            Satuan::create(['nama' => $nama]);
+        foreach ($satuans as $namaSatuan) {
+            Satuan::create(['nama_satuan' => $namaSatuan]);
         }
     }
 }

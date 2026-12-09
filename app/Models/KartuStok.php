@@ -7,32 +7,49 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class KartuStok extends Model
 {
+    protected $table = 'kartu_stok';
+
+    protected $primaryKey = 'id_kartu_stok';
+
+    /** @var list<string> */
     protected $fillable = [
-        'waktu',
-        'produk_id',
-        'user_id',
-        'tipe',
-        'referensi',
+        'id_barang',
+        'id_batch_barang',
+        'id_user',
+        'tanggal',
+        'jenis_mutasi',
+        'no_referensi',
+        'keterangan',
         'qty_masuk',
         'qty_keluar',
-        'saldo',
-        'catatan',
+        'stok_sebelum',
+        'stok_sesudah',
     ];
 
+    /** @return array<string, string> */
     protected function casts(): array
     {
         return [
-            'waktu' => 'datetime',
+            'tanggal' => 'datetime',
+            'qty_masuk' => 'integer',
+            'qty_keluar' => 'integer',
+            'stok_sebelum' => 'integer',
+            'stok_sesudah' => 'integer',
         ];
     }
 
-    public function produk(): BelongsTo
+    public function barang(): BelongsTo
     {
-        return $this->belongsTo(Produk::class);
+        return $this->belongsTo(Barang::class, 'id_barang', 'id_barang');
+    }
+
+    public function batchBarang(): BelongsTo
+    {
+        return $this->belongsTo(BatchBarang::class, 'id_batch_barang', 'id_batch_barang');
     }
 
     public function user(): BelongsTo
     {
-        return $this->belongsTo(User::class);
+        return $this->belongsTo(User::class, 'id_user', 'id_user');
     }
 }

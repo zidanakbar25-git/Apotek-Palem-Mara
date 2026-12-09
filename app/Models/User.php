@@ -14,76 +14,97 @@ class User extends Authenticatable
     /** @use HasFactory<UserFactory> */
     use HasFactory, Notifiable, SoftDeletes;
 
+    protected $table = 'user';
+
+    protected $primaryKey = 'id_user';
+
+    /** @var list<string> */
     protected $fillable = [
-        'name',
+        'nama_lengkap',
         'username',
         'email',
         'password',
         'role',
-        'is_active',
+        'status',
     ];
 
+    /** @var list<string> */
     protected $hidden = [
         'password',
         'remember_token',
     ];
 
+    /** @return array<string, string> */
     protected function casts(): array
     {
         return [
             'email_verified_at' => 'datetime',
             'password' => 'hashed',
-            'is_active' => 'boolean',
         ];
     }
 
-    public function daftarBelanjas(): HasMany
+    public function riwayatHarga(): HasMany
     {
-        return $this->hasMany(DaftarBelanja::class);
+        return $this->hasMany(RiwayatHarga::class, 'id_user', 'id_user');
     }
 
-    public function penerimaans(): HasMany
+    public function daftarBelanja(): HasMany
     {
-        return $this->hasMany(Penerimaan::class);
+        return $this->hasMany(DaftarBelanja::class, 'id_user', 'id_user');
     }
 
-    public function returSuppliers(): HasMany
+    public function penerimaan(): HasMany
     {
-        return $this->hasMany(ReturSupplier::class);
+        return $this->hasMany(Penerimaan::class, 'id_user', 'id_user');
     }
 
-    public function kartuStoks(): HasMany
+    public function returSupplier(): HasMany
     {
-        return $this->hasMany(KartuStok::class);
+        return $this->hasMany(ReturSupplier::class, 'id_user', 'id_user');
     }
 
-    public function opnamesSubmitted(): HasMany
+    public function kartuStok(): HasMany
     {
-        return $this->hasMany(StokOpname::class, 'submitted_by');
+        return $this->hasMany(KartuStok::class, 'id_user', 'id_user');
     }
 
-    public function opnamesConfirmed(): HasMany
+    public function stockOpnameDraf(): HasMany
     {
-        return $this->hasMany(StokOpname::class, 'confirmed_by');
+        return $this->hasMany(StockOpname::class, 'id_user_draf', 'id_user');
     }
 
-    public function penjualans(): HasMany
+    public function stockOpnameValidasi(): HasMany
     {
-        return $this->hasMany(Penjualan::class);
+        return $this->hasMany(StockOpname::class, 'id_user_validasi', 'id_user');
     }
 
-    public function pengeluarans(): HasMany
+    public function penjualan(): HasMany
     {
-        return $this->hasMany(Pengeluaran::class);
+        return $this->hasMany(Penjualan::class, 'id_user', 'id_user');
     }
 
-    public function riwayatImpors(): HasMany
+    public function returPenjualan(): HasMany
     {
-        return $this->hasMany(RiwayatImpor::class);
+        return $this->hasMany(ReturPenjualan::class, 'id_user', 'id_user');
     }
 
-    public function auditLogs(): HasMany
+    public function konsinyasi(): HasMany
     {
-        return $this->hasMany(AuditLog::class);
+        return $this->hasMany(Konsinyasi::class, 'id_user', 'id_user');
+    }
+
+    public function pengeluaran(): HasMany
+    {
+        return $this->hasMany(Pengeluaran::class, 'id_user', 'id_user');
+    }
+
+    public function riwayatImpor(): HasMany
+    {
+        return $this->hasMany(RiwayatImpor::class, 'id_user', 'id_user');
+    }
+
+    public function activityLog(): HasMany
+    {
+        return $this->hasMany(ActivityLog::class, 'id_user', 'id_user');
     }
 }

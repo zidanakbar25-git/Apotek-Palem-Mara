@@ -11,11 +11,17 @@ class Penjualan extends Model
 {
     use SoftDeletes;
 
+    protected $table = 'penjualan';
+
+    protected $primaryKey = 'id_penjualan';
+
+    /** @var list<string> */
     protected $fillable = [
+        'id_user',
         'no_transaksi',
-        'tanggal_transaksi',
+        'tanggal',
+        'waktu',
         'shift',
-        'user_id',
         'total',
         'uang_diterima',
         'kembalian',
@@ -23,10 +29,11 @@ class Penjualan extends Model
         'alasan_batal',
     ];
 
+    /** @return array<string, string> */
     protected function casts(): array
     {
         return [
-            'tanggal_transaksi' => 'datetime',
+            'tanggal' => 'date',
             'total' => 'decimal:2',
             'uang_diterima' => 'decimal:2',
             'kembalian' => 'decimal:2',
@@ -35,11 +42,16 @@ class Penjualan extends Model
 
     public function user(): BelongsTo
     {
-        return $this->belongsTo(User::class);
+        return $this->belongsTo(User::class, 'id_user', 'id_user');
     }
 
-    public function detailPenjualans(): HasMany
+    public function detailPenjualan(): HasMany
     {
-        return $this->hasMany(DetailPenjualan::class);
+        return $this->hasMany(DetailPenjualan::class, 'id_penjualan', 'id_penjualan');
+    }
+
+    public function returPenjualan(): HasMany
+    {
+        return $this->hasMany(ReturPenjualan::class, 'id_penjualan', 'id_penjualan');
     }
 }
