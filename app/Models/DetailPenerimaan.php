@@ -7,40 +7,50 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class DetailPenerimaan extends Model
 {
+    protected $table = 'detail_penerimaan';
+
+    protected $primaryKey = 'id_detail_penerimaan';
+
+    /** @var list<string> */
     protected $fillable = [
-        'penerimaan_id',
-        'produk_id',
-        'qty',
-        'harga_satuan_beli',
+        'id_penerimaan',
+        'id_barang',
+        'id_batch_barang',
+        'jumlah_kemasan',
+        'harga_kemasan',
         'diskon_1',
         'diskon_2',
         'ppn',
-        'no_batch',
-        'expired_date',
-        'harga_beli_unit',
+        'harga_beli_satuan',
         'subtotal',
     ];
 
+    /** @return array<string, string> */
     protected function casts(): array
     {
         return [
-            'harga_satuan_beli' => 'decimal:2',
+            'jumlah_kemasan' => 'integer',
+            'harga_kemasan' => 'decimal:2',
             'diskon_1' => 'decimal:2',
             'diskon_2' => 'decimal:2',
             'ppn' => 'decimal:2',
-            'expired_date' => 'date',
-            'harga_beli_unit' => 'decimal:2',
+            'harga_beli_satuan' => 'decimal:2',
             'subtotal' => 'decimal:2',
         ];
     }
 
     public function penerimaan(): BelongsTo
     {
-        return $this->belongsTo(Penerimaan::class);
+        return $this->belongsTo(Penerimaan::class, 'id_penerimaan', 'id_penerimaan');
     }
 
-    public function produk(): BelongsTo
+    public function barang(): BelongsTo
     {
-        return $this->belongsTo(Produk::class);
+        return $this->belongsTo(Barang::class, 'id_barang', 'id_barang');
+    }
+
+    public function batchBarang(): BelongsTo
+    {
+        return $this->belongsTo(BatchBarang::class, 'id_batch_barang', 'id_batch_barang');
     }
 }

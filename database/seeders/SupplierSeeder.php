@@ -10,9 +10,24 @@ class SupplierSeeder extends Seeder
     public function run(): void
     {
         $suppliers = [
-            ['kode' => 'SUP-01', 'nama' => 'PT Kimia Farma Trading', 'kontak' => '022-6651234', 'jenis' => 'Kredit', 'is_active' => true],
-            ['kode' => 'SUP-02', 'nama' => 'PBF Anugrah Argon Medica', 'kontak' => '022-6655678', 'jenis' => 'COD', 'is_active' => true],
-            ['kode' => 'SUP-03', 'nama' => 'CV Herbal Sehat Nusantara', 'kontak' => '022-6659012', 'jenis' => 'Konsinyasi', 'is_active' => true],
+            [
+                'nama_supplier' => 'PT Kimia Farma Trading',
+                'kontak' => '022-6651234',
+                'jenis_supplier' => 'Kredit',
+                'tenor_kredit' => 30,
+            ],
+            [
+                'nama_supplier' => 'PBF Anugrah Argon Medica',
+                'kontak' => '022-6655678',
+                'jenis_supplier' => 'COD',
+                'tenor_kredit' => 0,
+            ],
+            [
+                'nama_supplier' => 'CV Herbal Sehat Nusantara',
+                'kontak' => '022-6659012',
+                'jenis_supplier' => 'Konsinyasi',
+                'tenor_kredit' => 0,
+            ],
         ];
 
         foreach ($suppliers as $supplier) {

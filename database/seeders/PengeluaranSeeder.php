@@ -11,28 +11,28 @@ class PengeluaranSeeder extends Seeder
     {
         $pengeluarans = [
             [
-                'kode' => 'EXP-01',
-                'user_id' => 3,
+                'id_user' => 3,
+                'id_penerimaan' => 3,
                 'tanggal' => '2026-12-02',
-                'jenis' => 'COD',
-                'catatan' => 'Pembayaran COD PBF Anugrah Argon (FKT-AA-0412)',
-                'nominal' => 384000.00,
+                'jenis_pengeluaran' => 'COD',
+                'keterangan' => 'Pembayaran COD PBF Anugrah Argon Medica (FKT-AA-0412)',
+                'jumlah' => 384000.00,
             ],
             [
-                'kode' => 'EXP-02',
-                'user_id' => 2,
+                'id_user' => 2,
+                'id_penerimaan' => null,
                 'tanggal' => '2026-12-03',
-                'jenis' => 'Operasional Apotek',
-                'catatan' => 'Listrik, air & plastik etiket',
-                'nominal' => 145000.00,
+                'jenis_pengeluaran' => 'Operasional Apotek',
+                'keterangan' => 'Listrik, air & plastik etiket',
+                'jumlah' => 145000.00,
             ],
             [
-                'kode' => 'EXP-03',
-                'user_id' => 2,
+                'id_user' => 2,
+                'id_penerimaan' => null,
                 'tanggal' => '2026-12-04',
-                'jenis' => 'Operasional Apotek',
-                'catatan' => 'Kertas struk thermal 58mm (2 pack)',
-                'nominal' => 48000.00,
+                'jenis_pengeluaran' => 'Operasional Apotek',
+                'keterangan' => 'Kertas struk thermal 58mm (2 pack)',
+                'jumlah' => 48000.00,
             ],
         ];
 

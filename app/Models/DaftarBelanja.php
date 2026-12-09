@@ -7,37 +7,43 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class DaftarBelanja extends Model
 {
+    protected $table = 'daftar_belanja';
+
+    protected $primaryKey = 'id_defekta';
+
+    /** @var list<string> */
     protected $fillable = [
-        'kode',
-        'produk_id',
-        'supplier_id',
-        'user_id',
+        'id_barang',
+        'id_supplier',
+        'id_user',
         'pemicu',
-        'qty_rencana_pack',
+        'rencana_qty',
         'status',
         'catatan',
-        'tanggal_ditambahkan',
+        'tanggal_dibuat',
     ];
 
+    /** @return array<string, string> */
     protected function casts(): array
     {
         return [
-            'tanggal_ditambahkan' => 'date',
+            'rencana_qty' => 'integer',
+            'tanggal_dibuat' => 'date',
         ];
     }
 
-    public function produk(): BelongsTo
+    public function barang(): BelongsTo
     {
-        return $this->belongsTo(Produk::class);
+        return $this->belongsTo(Barang::class, 'id_barang', 'id_barang');
     }
 
     public function supplier(): BelongsTo
     {
-        return $this->belongsTo(Supplier::class);
+        return $this->belongsTo(Supplier::class, 'id_supplier', 'id_supplier');
     }
 
     public function user(): BelongsTo
     {
-        return $this->belongsTo(User::class);
+        return $this->belongsTo(User::class, 'id_user', 'id_user');
     }
 }

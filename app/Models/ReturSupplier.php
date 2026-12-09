@@ -7,36 +7,43 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class ReturSupplier extends Model
 {
+    protected $table = 'retur_supplier';
+
+    protected $primaryKey = 'id_retur_supplier';
+
+    /** @var list<string> */
     protected $fillable = [
-        'no_retur',
-        'penerimaan_id',
-        'supplier_id',
-        'user_id',
-        'tanggal_retur',
+        'id_penerimaan',
+        'id_batch_barang',
+        'id_user',
+        'tanggal',
+        'jumlah',
+        'nilai_retur',
         'alasan',
-        'total_retur',
     ];
 
+    /** @return array<string, string> */
     protected function casts(): array
     {
         return [
-            'tanggal_retur' => 'date',
-            'total_retur' => 'decimal:2',
+            'tanggal' => 'date',
+            'jumlah' => 'integer',
+            'nilai_retur' => 'decimal:2',
         ];
     }
 
     public function penerimaan(): BelongsTo
     {
-        return $this->belongsTo(Penerimaan::class);
+        return $this->belongsTo(Penerimaan::class, 'id_penerimaan', 'id_penerimaan');
     }
 
-    public function supplier(): BelongsTo
+    public function batchBarang(): BelongsTo
     {
-        return $this->belongsTo(Supplier::class);
+        return $this->belongsTo(BatchBarang::class, 'id_batch_barang', 'id_batch_barang');
     }
 
     public function user(): BelongsTo
     {
-        return $this->belongsTo(User::class);
+        return $this->belongsTo(User::class, 'id_user', 'id_user');
     }
 }

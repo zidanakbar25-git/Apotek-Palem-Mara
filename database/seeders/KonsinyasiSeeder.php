@@ -11,23 +11,23 @@ class KonsinyasiSeeder extends Seeder
     {
         $konsinyasis = [
             [
-                'kode' => 'KNS-01',
-                'supplier_id' => 3,
+                'id_supplier' => 3,
+                'id_user' => 2,
                 'no_kontra_bon' => 'KB-HS-2611',
                 'tanggal_faktur' => '2026-11-20',
-                'tanggal_bayar' => '2026-11-28',
-                'nominal' => 220000.00,
+                'tanggal_dibayar' => '2026-11-28',
                 'tanggal_lunas' => '2026-11-28',
+                'jumlah_tagihan' => 220000.00,
                 'status' => 'Lunas',
             ],
             [
-                'kode' => 'KNS-02',
-                'supplier_id' => 3,
+                'id_supplier' => 3,
+                'id_user' => null,
                 'no_kontra_bon' => 'KB-HS-2612',
                 'tanggal_faktur' => '2026-12-01',
-                'tanggal_bayar' => null,
-                'nominal' => 110000.00,
+                'tanggal_dibayar' => null,
                 'tanggal_lunas' => null,
+                'jumlah_tagihan' => 110000.00,
                 'status' => 'Tidak Lunas',
             ],
         ];

@@ -10,37 +10,43 @@ class Supplier extends Model
 {
     use SoftDeletes;
 
-    protected $fillable = ['kode', 'nama', 'kontak', 'jenis', 'is_active'];
+    protected $table = 'supplier';
 
+    protected $primaryKey = 'id_supplier';
+
+    /** @var list<string> */
+    protected $fillable = [
+        'nama_supplier',
+        'kontak',
+        'jenis_supplier',
+        'tenor_kredit',
+    ];
+
+    /** @return array<string, string> */
     protected function casts(): array
     {
         return [
-            'is_active' => 'boolean',
+            'tenor_kredit' => 'integer',
         ];
     }
 
-    public function produks(): HasMany
+    public function barang(): HasMany
     {
-        return $this->hasMany(Produk::class);
+        return $this->hasMany(Barang::class, 'id_supplier', 'id_supplier');
     }
 
-    public function daftarBelanjas(): HasMany
+    public function daftarBelanja(): HasMany
     {
-        return $this->hasMany(DaftarBelanja::class);
+        return $this->hasMany(DaftarBelanja::class, 'id_supplier', 'id_supplier');
     }
 
-    public function penerimaans(): HasMany
+    public function penerimaan(): HasMany
     {
-        return $this->hasMany(Penerimaan::class);
+        return $this->hasMany(Penerimaan::class, 'id_supplier', 'id_supplier');
     }
 
-    public function returSuppliers(): HasMany
+    public function konsinyasi(): HasMany
     {
-        return $this->hasMany(ReturSupplier::class);
-    }
-
-    public function konsinyasis(): HasMany
-    {
-        return $this->hasMany(Konsinyasi::class);
+        return $this->hasMany(Konsinyasi::class, 'id_supplier', 'id_supplier');
     }
 }

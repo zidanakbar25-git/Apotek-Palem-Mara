@@ -12,36 +12,40 @@ class DatabaseSeeder extends Seeder
     public function run(): void
     {
         $this->call([
-            // 1. Master Data & Auth
+            // 1. Master Data & User
             UserSeeder::class,
             KategoriSeeder::class,
             SatuanSeeder::class,
             SupplierSeeder::class,
 
-            // 2. Katalog Obat, Riwayat Harga & Batch
-            ProdukSeeder::class,
-            RiwayatHargaBeliSeeder::class,
-            BatchObatSeeder::class,
+            // 2. Katalog Barang, Riwayat Harga & Batch
+            BarangSeeder::class,
+            RiwayatHargaSeeder::class,
+            BatchBarangSeeder::class,
 
-            // 3. Defekta, Penerimaan Barang Masuk & Kartu Stok
+            // 3. Defekta, Penerimaan Barang Masuk, Retur Supplier & Kartu Stok
             DaftarBelanjaSeeder::class,
             PenerimaanSeeder::class,
             DetailPenerimaanSeeder::class,
+            ReturSupplierSeeder::class,
             KartuStokSeeder::class,
 
             // 4. Stock Opname Triwulanan
-            StokOpnameSeeder::class,
-            DetailStokOpnameSeeder::class,
+            StockOpnameSeeder::class,
+            DetailStockOpnameSeeder::class,
 
-            // 5. Penjualan POS
+            // 5. Penjualan POS, FEFO Batch & Retur Penjualan
             PenjualanSeeder::class,
             DetailPenjualanSeeder::class,
+            DetailPenjualanBatchSeeder::class,
+            ReturPenjualanSeeder::class,
+            DetailReturPenjualanSeeder::class,
 
-            // 6. Konsinyasi, Pengeluaran, Impor & Audit Log
+            // 6. Konsinyasi, Pengeluaran, Riwayat Impor & Activity Log
             KonsinyasiSeeder::class,
             PengeluaranSeeder::class,
             RiwayatImporSeeder::class,
-            AuditLogSeeder::class,
+            ActivityLogSeeder::class,
         ]);
     }
 }

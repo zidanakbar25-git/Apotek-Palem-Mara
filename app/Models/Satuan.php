@@ -7,15 +7,22 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class Satuan extends Model
 {
-    protected $fillable = ['nama'];
+    protected $table = 'satuan';
 
-    public function produkBelis(): HasMany
+    protected $primaryKey = 'id_satuan';
+
+    /** @var list<string> */
+    protected $fillable = [
+        'nama_satuan',
+    ];
+
+    public function barangSatuanBeli(): HasMany
     {
-        return $this->hasMany(Produk::class, 'satuan_beli_id');
+        return $this->hasMany(Barang::class, 'id_satuan_beli', 'id_satuan');
     }
 
-    public function produkJuals(): HasMany
+    public function barangSatuanJual(): HasMany
     {
-        return $this->hasMany(Produk::class, 'satuan_jual_id');
+        return $this->hasMany(Barang::class, 'id_satuan_jual', 'id_satuan');
     }
 }

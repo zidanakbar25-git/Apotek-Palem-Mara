@@ -7,25 +7,36 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class Pengeluaran extends Model
 {
+    protected $table = 'pengeluaran';
+
+    protected $primaryKey = 'id_pengeluaran';
+
+    /** @var list<string> */
     protected $fillable = [
-        'kode',
-        'user_id',
+        'id_user',
+        'id_penerimaan',
         'tanggal',
-        'jenis',
-        'catatan',
-        'nominal',
+        'jenis_pengeluaran',
+        'keterangan',
+        'jumlah',
     ];
 
+    /** @return array<string, string> */
     protected function casts(): array
     {
         return [
             'tanggal' => 'date',
-            'nominal' => 'decimal:2',
+            'jumlah' => 'decimal:2',
         ];
     }
 
     public function user(): BelongsTo
     {
-        return $this->belongsTo(User::class);
+        return $this->belongsTo(User::class, 'id_user', 'id_user');
+    }
+
+    public function penerimaan(): BelongsTo
+    {
+        return $this->belongsTo(Penerimaan::class, 'id_penerimaan', 'id_penerimaan');
     }
 }
