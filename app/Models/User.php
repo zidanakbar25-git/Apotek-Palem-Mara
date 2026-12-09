@@ -43,22 +43,6 @@ class User extends Authenticatable
         ];
     }
 
-    public function riwayatHarga(): HasMany
-    {
-        return $this->hasMany(RiwayatHarga::class, 'id_user', 'id_user');
-    }
-
-    public function daftarBelanja(): HasMany
-    {
-        return $this->hasMany(DaftarBelanja::class, 'id_user', 'id_user');
-    }
-
-    public function penerimaan(): HasMany
-    {
-        return $this->hasMany(Penerimaan::class, 'id_user', 'id_user');
-    }
-
-    public function returSupplier(): HasMany
     /**
      * Periksa apakah peran pengguna memiliki hak akses tertentu.
      */
@@ -106,7 +90,22 @@ class User extends Authenticatable
         return $letters !== '' ? $letters : 'PM';
     }
 
-    public function daftarBelanjas(): HasMany
+    public function riwayatHarga(): HasMany
+    {
+        return $this->hasMany(RiwayatHarga::class, 'id_user', 'id_user');
+    }
+
+    public function daftarBelanja(): HasMany
+    {
+        return $this->hasMany(DaftarBelanja::class, 'id_user', 'id_user');
+    }
+
+    public function penerimaan(): HasMany
+    {
+        return $this->hasMany(Penerimaan::class, 'id_user', 'id_user');
+    }
+
+    public function returSupplier(): HasMany
     {
         return $this->hasMany(ReturSupplier::class, 'id_user', 'id_user');
     }
