@@ -59,6 +59,54 @@ class User extends Authenticatable
     }
 
     public function returSupplier(): HasMany
+    /**
+     * Periksa apakah peran pengguna memiliki hak akses tertentu.
+     */
+    public function hasPermission(string $permission): bool
+    {
+        $permissions = config("navigation.role_permissions.{$this->role}", []);
+
+        return in_array($permission, $permissions, true);
+    }
+
+    /**
+     * Periksa apakah peran pengguna sesuai dengan peran yang diberikan.
+     */
+    public function isRole(string $role): bool
+    {
+        return $this->role === $role;
+    }
+
+    /**
+     * Dapatkan nama rute bawaan sesuai peran pengguna setelah masuk.
+     */
+    public function defaultRouteName(): string
+    {
+        return (string) config("navigation.default_routes.{$this->role}", 'kasir.index');
+    }
+
+    /**
+     * Dapatkan inisial 2 huruf nama petugas untuk avatar sidebar.
+     */
+    public function initials(): string
+    {
+        $clean = preg_replace('/^(H\.|Apt\.)\s*/i', '', trim($this->name)) ?? $this->name;
+        $parts = preg_split('/\s+/', trim($clean)) ?: [];
+        $letters = '';
+
+        foreach ($parts as $part) {
+            if ($part !== '') {
+                $letters .= mb_strtoupper(mb_substr($part, 0, 1));
+            }
+            if (mb_strlen($letters) >= 2) {
+                break;
+            }
+        }
+
+        return $letters !== '' ? $letters : 'PM';
+    }
+
+    public function daftarBelanjas(): HasMany
     {
         return $this->hasMany(ReturSupplier::class, 'id_user', 'id_user');
     }
