@@ -5,6 +5,7 @@ use App\Http\Controllers\ModulePageController;
 use App\Models\User;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Route;
+use App\Http\Controllers\BarangController;
 
 Route::get('/', function () {
     if (Auth::check()) {
@@ -47,10 +48,10 @@ Route::middleware('auth')->group(function (): void {
         ->name('ketersediaan.index');
 
     // Inventaris & Barang Masuk
-    Route::get('/data-obat', [ModulePageController::class, 'show'])
-        ->defaults('module', 'barang')
-        ->middleware('permission:route:barang')
-        ->name('barang.index');
+     Route::resource('data-obat', BarangController::class)
+        ->parameters(['data-obat' => 'barang'])
+        ->names('barang')
+        ->middleware('permission:route:barang');
 
     Route::get('/barang-masuk', [ModulePageController::class, 'show'])
         ->defaults('module', 'penerimaan')

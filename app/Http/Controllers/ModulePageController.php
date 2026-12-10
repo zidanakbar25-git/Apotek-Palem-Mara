@@ -13,6 +13,13 @@ class ModulePageController extends Controller
     {
         $meta = $this->findModuleMeta($module);
 
+        if ($module === 'barang') {
+            return view('barang.index', [
+                'pageTitle' => $meta['label'],
+                'pageSubtitle' => $meta['desc'],
+            ]);
+        }
+
         return view('modules.placeholder', [
             'moduleId' => $module,
             'pageTitle' => $meta['label'],
