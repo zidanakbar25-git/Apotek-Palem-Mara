@@ -44,6 +44,38 @@ class User extends Authenticatable
     }
 
     /**
+     * Periksa apakah status akun pengguna sedang aktif.
+     */
+    public function isActive(): bool
+    {
+        if (array_key_exists('status', $this->attributes)) {
+            return $this->attributes['status'] === 'Aktif';
+        }
+
+        if (array_key_exists('is_active', $this->attributes)) {
+            return (bool) $this->attributes['is_active'];
+        }
+
+        return true;
+    }
+
+    /**
+     * Accessor kompatibilitas nama tampilan petugas.
+     */
+    public function getNameAttribute(): string
+    {
+        return (string) ($this->attributes['nama_lengkap'] ?? $this->attributes['name'] ?? '');
+    }
+
+    /**
+     * Accessor kompatibilitas status aktif boolean.
+     */
+    public function getIsActiveAttribute(): bool
+    {
+        return $this->isActive();
+    }
+
+    /**
      * Periksa apakah peran pengguna memiliki hak akses tertentu.
      */
     public function hasPermission(string $permission): bool
@@ -74,7 +106,8 @@ class User extends Authenticatable
      */
     public function initials(): string
     {
-        $clean = preg_replace('/^(H\.|Apt\.)\s*/i', '', trim($this->name)) ?? $this->name;
+        $fullName = $this->name;
+        $clean = preg_replace('/^(H\.|Apt\.)\s*/i', '', trim($fullName)) ?? $fullName;
         $parts = preg_split('/\s+/', trim($clean)) ?: [];
         $letters = '';
 

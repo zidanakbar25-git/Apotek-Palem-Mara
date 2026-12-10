@@ -1,7 +1,10 @@
 <?php
 
 use App\Http\Controllers\Auth\AuthenticatedSessionController;
+use App\Http\Controllers\BarangMasterController;
+use App\Http\Controllers\KategoriController;
 use App\Http\Controllers\ModulePageController;
+use App\Http\Controllers\SupplierController;
 use App\Models\User;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Route;
@@ -46,11 +49,21 @@ Route::middleware('auth')->group(function (): void {
         ->middleware('permission:route:ketersediaan')
         ->name('ketersediaan.index');
 
-    // Inventaris & Barang Masuk
-    Route::get('/data-obat', [ModulePageController::class, 'show'])
-        ->defaults('module', 'barang')
+    // Inventaris & Barang Masuk — Data Obat & Master (Katalog, Supplier, Satuan, Kategori & Margin)
+    Route::get('/data-obat', [BarangMasterController::class, 'index'])
         ->middleware('permission:route:barang')
         ->name('barang.index');
+
+    Route::middleware('permission:barang:crud')->group(function (): void {
+        Route::post('/data-obat/supplier', [SupplierController::class, 'store'])->name('barang.supplier.store');
+        Route::put('/data-obat/supplier/{supplier}', [SupplierController::class, 'update'])->name('barang.supplier.update');
+        Route::post('/data-obat/satuan', [BarangMasterController::class, 'storeSatuan'])->name('barang.satuan.store');
+    });
+
+    Route::middleware('permission:barang:category_edit')->group(function (): void {
+        Route::post('/data-obat/kategori', [KategoriController::class, 'store'])->name('barang.kategori.store');
+        Route::put('/data-obat/kategori/{kategori}', [KategoriController::class, 'update'])->name('barang.kategori.update');
+    });
 
     Route::get('/barang-masuk', [ModulePageController::class, 'show'])
         ->defaults('module', 'penerimaan')
