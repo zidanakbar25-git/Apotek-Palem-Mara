@@ -217,6 +217,7 @@ return [
                     'label' => 'Kelola Akun & Peran',
                     'icon' => 'users',
                     'perm' => 'route:akun',
+                    'in_sidebar' => true,
                     'desc' => 'Pengelolaan akun petugas, hak akses peran, dan pengaturan ulang sandi.',
                 ],
                 [

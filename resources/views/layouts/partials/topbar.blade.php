@@ -31,9 +31,6 @@
 
     <div class="topbar-meta">
         @yield('topbar_actions')
-        <span class="topbar-info" id="topbarClock">
-            {{ $initialDate }} &bull; {{ $initialTime }} WIB (Shift {{ $initialShift }})
-        </span>
         <span
             class="topbar-session badge-hide-sm"
             id="sessionTimerBadge"

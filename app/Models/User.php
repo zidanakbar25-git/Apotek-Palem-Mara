@@ -44,6 +44,22 @@ class User extends Authenticatable
     }
 
     /**
+     * Akses atribut `name` sebagai alias dari `nama_lengkap`.
+     */
+    public function getNameAttribute(): string
+    {
+        return (string) ($this->attributes['nama_lengkap'] ?? '');
+    }
+
+    /**
+     * Periksa apakah akun berstatus aktif.
+     */
+    public function isActive(): bool
+    {
+        return $this->status === 'Aktif';
+    }
+
+    /**
      * Periksa apakah peran pengguna memiliki hak akses tertentu.
      */
     public function hasPermission(string $permission): bool
@@ -74,7 +90,7 @@ class User extends Authenticatable
      */
     public function initials(): string
     {
-        $clean = preg_replace('/^(H\.|Apt\.)\s*/i', '', trim($this->name)) ?? $this->name;
+        $clean = preg_replace('/^(H\.|Apt\.)\s*/i', '', trim($this->nama_lengkap ?? '')) ?? ($this->nama_lengkap ?? '');
         $parts = preg_split('/\s+/', trim($clean)) ?: [];
         $letters = '';
 

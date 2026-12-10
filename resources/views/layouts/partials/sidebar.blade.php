@@ -42,7 +42,7 @@
         </div>
 
         <nav id="sidebarNavWrap" aria-label="Menu Aplikasi">
-            @foreach ($navigationSections as $group)
+            @forelse ($navigationSections as $group)
                 <div class="nav-section-label">{{ $group['section'] }}</div>
                 <ul class="sidebar-nav">
                     @foreach ($group['items'] as $item)
@@ -72,7 +72,11 @@
                         </li>
                     @endforeach
                 </ul>
-            @endforeach
+            @empty
+                <div class="px-2.5 py-3 text-[0.78rem] text-pharmacy-muted">
+                    Belum ada menu modul yang aktif untuk peran ini.
+                </div>
+            @endforelse
         </nav>
     </div>
 

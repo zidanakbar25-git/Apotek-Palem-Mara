@@ -42,7 +42,7 @@ class AppServiceProvider extends ServiceProvider
                 foreach ($sections as $group) {
                     $allowedItems = array_values(array_filter(
                         $group['items'],
-                        fn (array $item): bool => $user->hasPermission($item['perm'])
+                        fn (array $item): bool => ($item['in_sidebar'] ?? false) && $user->hasPermission($item['perm'])
                     ));
 
                     if ($allowedItems !== []) {

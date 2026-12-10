@@ -19,11 +19,12 @@ class ModulePageController extends Controller
             'pageSubtitle' => $meta['desc'],
             'moduleIcon' => $meta['icon'],
             'moduleSection' => $meta['section'],
+            'allowedRoles' => $this->allowedRolesForPermission($meta['perm']),
         ]);
     }
 
     /**
-     * Tampilkan halaman Dashboard utama dengan ringkasan sistem desain & status peran.
+     * Tampilkan halaman Dashboard utama dengan penanda peran dan hak akses.
      */
     public function dashboard(): View
     {
@@ -32,7 +33,28 @@ class ModulePageController extends Controller
         return view('dashboard.index', [
             'pageTitle' => $meta['label'],
             'pageSubtitle' => $meta['desc'],
+            'allowedRoles' => $this->allowedRolesForPermission($meta['perm']),
         ]);
+    }
+
+    /**
+     * Daftar peran yang memiliki izin untuk mengakses modul tertentu.
+     *
+     * @return list<string>
+     */
+    protected function allowedRolesForPermission(string $permission): array
+    {
+        /** @var array<string, list<string>> $rolePermissions */
+        $rolePermissions = config('navigation.role_permissions', []);
+        $roles = [];
+
+        foreach ($rolePermissions as $role => $permissions) {
+            if (in_array($permission, $permissions, true)) {
+                $roles[] = $role;
+            }
+        }
+
+        return $roles;
     }
 
     /**
