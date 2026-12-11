@@ -168,8 +168,7 @@ class BarangMasterSupplierKategoriTest extends TestCase
                 'margin_min' => 10,
                 'margin_max' => 20,
             ])
-            ->assertRedirect(route('barang.index'))
-            ->assertSessionHas('error');
+            ->assertForbidden();
 
         $this->actingAs($kasir)
             ->post(route('barang.supplier.store'), [
@@ -177,8 +176,7 @@ class BarangMasterSupplierKategoriTest extends TestCase
                 'kontak' => '08123456',
                 'jenis_supplier' => 'COD',
             ])
-            ->assertRedirect(route('kasir.index'))
-            ->assertSessionHas('error');
+            ->assertForbidden();
     }
 
     public function test_supplier_and_kategori_validation_rules_reject_invalid_payloads(): void

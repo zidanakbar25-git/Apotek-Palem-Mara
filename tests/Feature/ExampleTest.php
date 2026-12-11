@@ -7,12 +7,13 @@ use Tests\TestCase;
 class ExampleTest extends TestCase
 {
     /**
-     * Pastikan halaman root mengarahkan pengguna tamu ke halaman login.
+     * Pastikan halaman root menampilkan halaman login untuk pengguna tamu.
      */
-    public function test_the_application_redirects_guests_to_login(): void
+    public function test_the_application_renders_login_page_for_guests(): void
     {
         $response = $this->get('/');
 
-        $response->assertRedirect(route('login'));
+        $response->assertOk()
+            ->assertSee('Masuk ke Akun Anda');
     }
 }

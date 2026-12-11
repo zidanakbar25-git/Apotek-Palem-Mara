@@ -21,7 +21,7 @@
 
             @php
                 $user = auth()->user();
-                $slot = request()->route('slot') ?? session('login_slot');
+                $slot = request()->attributes->get('slot') ?? request()->route('slot') ?? session('login_slot');
                 $backUrl = ($user && $slot)
                     ? route($user->defaultRouteName(), ['slot' => $slot])
                     : route('login');

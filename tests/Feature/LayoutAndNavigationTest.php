@@ -91,8 +91,7 @@ class LayoutAndNavigationTest extends TestCase
 
         $this->actingAs($owner)
             ->get(route('kasir.index'))
-            ->assertRedirect(route('dashboard'))
-            ->assertSessionHas('error');
+            ->assertForbidden();
     }
 
     public function test_staff_sees_inventory_menus_and_cannot_access_dashboard(): void
@@ -110,8 +109,7 @@ class LayoutAndNavigationTest extends TestCase
 
         $this->actingAs($staff)
             ->get(route('dashboard'))
-            ->assertRedirect(route('barang.index'))
-            ->assertSessionHas('error');
+            ->assertForbidden();
     }
 
     public function test_kasir_sees_pos_menus_and_cannot_access_akun(): void
@@ -129,8 +127,7 @@ class LayoutAndNavigationTest extends TestCase
 
         $this->actingAs($kasir)
             ->get(route('akun.index'))
-            ->assertRedirect(route('kasir.index'))
-            ->assertSessionHas('error');
+            ->assertForbidden();
     }
 
     public function test_inactive_user_is_redirected_to_login(): void

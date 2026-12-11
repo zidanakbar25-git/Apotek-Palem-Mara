@@ -79,7 +79,7 @@ class UserManagementController extends Controller
     /**
      * Perbarui nama, username, email, dan peran akun petugas.
      */
-    public function update(UpdateUserRequest $request, string $slot, User $user): RedirectResponse
+    public function update(UpdateUserRequest $request, User $user): RedirectResponse
     {
         $validated = $request->validated();
 
@@ -109,7 +109,7 @@ class UserManagementController extends Controller
     /**
      * Aktifkan atau nonaktifkan akun petugas tanpa menghapus data/riwayat.
      */
-    public function toggleStatus(Request $request, string $slot, User $user): RedirectResponse
+    public function toggleStatus(Request $request, User $user): RedirectResponse
     {
         /** @var User $actor */
         $actor = $request->user();
@@ -133,7 +133,7 @@ class UserManagementController extends Controller
     /**
      * Reset kata sandi akun petugas oleh Apoteker.
      */
-    public function resetPassword(ResetUserPasswordRequest $request, string $slot, User $user): RedirectResponse
+    public function resetPassword(ResetUserPasswordRequest $request, User $user): RedirectResponse
     {
         $user->update([
             'password' => $request->validated('password'),

@@ -83,7 +83,7 @@ class AuthenticatedSessionController extends Controller
      */
     public function destroy(Request $request): RedirectResponse
     {
-        $slot = $request->route('slot') ?? $request->session()->get('login_slot');
+        $slot = $request->attributes->get('slot') ?? $request->route('slot') ?? $request->session()->get('login_slot');
 
         Auth::guard('web')->logout();
         $request->session()->invalidate();

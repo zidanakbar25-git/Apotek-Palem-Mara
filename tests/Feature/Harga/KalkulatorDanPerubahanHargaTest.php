@@ -63,13 +63,11 @@ class KalkulatorDanPerubahanHargaTest extends TestCase
     {
         $this->actingAs($this->owner)
             ->get(route('barang.harga.show', $this->obatBiasa))
-            ->assertRedirect(route('dashboard'))
-            ->assertSessionHas('error');
+            ->assertForbidden();
 
         $this->actingAs($this->kasir)
             ->get(route('barang.harga.show', $this->obatBiasa))
-            ->assertRedirect(route('kasir.index'))
-            ->assertSessionHas('error');
+            ->assertForbidden();
 
         $this->actingAs($this->owner)
             ->putJson(route('barang.harga.update', $this->obatBiasa), [
