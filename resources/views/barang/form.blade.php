@@ -27,9 +27,13 @@
         @endif
 
         <form method="POST"
-              action="{{ $isEdit ? route('barang.update', $barang) : route('barang.store') }}">
+            action="{{ isset($barang) && $barang->exists
+                ? route('barang.update', $barang->getKey())
+                : route('barang.store') }}">
+
             @csrf
-            @if($isEdit)
+
+            @if(isset($barang) && $barang->exists)
                 @method('PUT')
             @endif
 

@@ -73,19 +73,19 @@ class BarangController extends Controller
             ->with('success', 'Data barang berhasil ditambahkan.');
     }
 
-    public function edit(Barang $data_obat)
+   public function edit(Barang $barang)
     {
         return view('barang.form', array_merge(
             $this->formOptions(),
-            ['barang' => $data_obat]
+            ['barang' => $barang]
         ));
     }
 
-    public function update(Request $request, Barang $data_obat)
+    public function update(Request $request, Barang $barang)
     {
-        $data = $request->validate($this->rules($data_obat));
+        $data = $request->validate($this->rules($barang));
 
-        $data_obat->update($data);
+        $barang->update($data);
 
         return redirect()
             ->route('barang.index')
