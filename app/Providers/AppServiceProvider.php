@@ -3,7 +3,7 @@
 namespace App\Providers;
 
 use App\Models\DaftarBelanja;
-use App\Models\StokOpname;
+use App\Models\StockOpname;
 use App\Models\User;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Schema;
@@ -42,7 +42,7 @@ class AppServiceProvider extends ServiceProvider
                 foreach ($sections as $group) {
                     $allowedItems = array_values(array_filter(
                         $group['items'],
-                        fn (array $item): bool => $user->hasPermission($item['perm'])
+                        fn (array $item): bool => ($item['in_sidebar'] ?? true) && $user->hasPermission($item['perm'])
                     ));
 
                     if ($allowedItems !== []) {
@@ -54,14 +54,14 @@ class AppServiceProvider extends ServiceProvider
                 }
 
                 try {
-                    if (Schema::hasTable('daftar_belanjas')) {
+                    if (Schema::hasTable('daftar_belanja')) {
                         $pendingOrderCount = DaftarBelanja::query()
                             ->where('status', 'Perlu Dipesan')
                             ->count();
                     }
 
-                    if ($user->isRole('Apoteker') && Schema::hasTable('stok_opnames')) {
-                        $pendingOpnameDraftCount = StokOpname::query()
+                    if ($user->isRole('Apoteker') && Schema::hasTable('stock_opname')) {
+                        $pendingOpnameDraftCount = StockOpname::query()
                             ->where('status', 'Draf')
                             ->count();
                     }

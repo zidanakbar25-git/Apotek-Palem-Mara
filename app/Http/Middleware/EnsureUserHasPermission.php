@@ -4,6 +4,8 @@ namespace App\Http\Middleware;
 
 use Closure;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Cookie;
 use Symfony\Component\HttpFoundation\Response;
 
 class EnsureUserHasPermission
@@ -17,10 +19,16 @@ class EnsureUserHasPermission
     {
         $user = $request->user();
 
-        if ($user === null || ! $user->is_active) {
-            auth()->logout();
+        if ($user === null || ! $user->isActive()) {
+            $slot = $request->route('slot') ?? $request->session()->get('login_slot');
+
+            Auth::guard('web')->logout();
             $request->session()->invalidate();
             $request->session()->regenerateToken();
+
+            if (is_string($slot) && $slot !== '') {
+                Cookie::queue(Cookie::forget('apm_s_'.$slot, (string) config('session.path', '/'), config('session.domain')));
+            }
 
             return redirect()
                 ->route('login')
@@ -28,13 +36,7 @@ class EnsureUserHasPermission
         }
 
         if (! $user->hasPermission($permission)) {
-            if ($request->expectsJson()) {
-                abort(403, "Akses menu ditolak untuk peran {$user->role}.");
-            }
-
-            return redirect()
-                ->route($user->defaultRouteName())
-                ->with('error', "Akses menu ditolak untuk peran {$user->role}.");
+            abort(403, "Akses ditolak untuk peran {$user->role}.");
         }
 
         return $next($request);

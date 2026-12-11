@@ -45,6 +45,51 @@ class User extends Authenticatable
     }
 
     /**
+     * Alias kompatibilitas untuk atribut `nama_lengkap`.
+     *
+     * @return Attribute<string, string>
+     */
+    protected function name(): Attribute
+    {
+        return Attribute::make(
+            get: fn (mixed $value, array $attributes): string => (string) ($attributes['nama_lengkap'] ?? $value ?? ''),
+            set: fn (string $value): array => ['nama_lengkap' => $value],
+        );
+    }
+
+    /**
+     * Periksa apakah akun berstatus aktif.
+     */
+    public function isActive(): bool
+    {
+        if (array_key_exists('status', $this->attributes)) {
+            return $this->attributes['status'] === 'Aktif';
+        }
+
+        if (array_key_exists('is_active', $this->attributes)) {
+            return (bool) $this->attributes['is_active'];
+        }
+
+        return true;
+    }
+
+    /**
+     * Accessor kompatibilitas status aktif boolean.
+     */
+    public function getIsActiveAttribute(): bool
+    {
+        return $this->isActive();
+    }
+
+    /**
+     * Mutator kompatibilitas status aktif boolean ke kolom `status`.
+     */
+    public function setIsActiveAttribute(bool $value): void
+    {
+        $this->attributes['status'] = $value ? 'Aktif' : 'Nonaktif';
+    }
+
+    /**
      * Periksa apakah peran pengguna memiliki hak akses tertentu.
      */
     public function hasPermission(string $permission): bool
@@ -68,32 +113,6 @@ class User extends Authenticatable
     public function defaultRouteName(): string
     {
         return (string) config("navigation.default_routes.{$this->role}", 'kasir.index');
-    }
-
-    /**
-     * Alias kompatibilitas untuk atribut nama_lengkap.
-     *
-     * @return Attribute<string, string>
-     */
-    protected function name(): Attribute
-    {
-        return Attribute::make(
-            get: fn (mixed $value, array $attributes): string => (string) ($attributes['nama_lengkap'] ?? $value ?? ''),
-            set: fn (string $value): array => ['nama_lengkap' => $value],
-        );
-    }
-
-    /**
-     * Alias kompatibilitas untuk atribut status (Aktif/Nonaktif).
-     *
-     * @return Attribute<bool, bool>
-     */
-    protected function isActive(): Attribute
-    {
-        return Attribute::make(
-            get: fn (mixed $value, array $attributes): bool => ($attributes['status'] ?? null) === 'Aktif' || $value === true,
-            set: fn (bool $value): array => ['status' => $value ? 'Aktif' : 'Nonaktif'],
-        );
     }
 
     /**
