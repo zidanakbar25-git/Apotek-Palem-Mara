@@ -13,13 +13,13 @@ class LayoutAndNavigationTest extends TestCase
     protected function makeUser(string $role, string $name, string $username, bool $isActive = true): User
     {
         $user = new User([
-            'name' => $name,
+            'nama_lengkap' => $name,
             'username' => $username,
             'email' => "{$username}@apotekpalemmara.id",
             'role' => $role,
-            'is_active' => $isActive,
+            'status' => $isActive ? 'Aktif' : 'Nonaktif',
         ]);
-        $user->id = 1;
+        $user->id_user = 1;
 
         return $user;
     }

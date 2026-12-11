@@ -49,4 +49,25 @@ class Supplier extends Model
     {
         return $this->hasMany(Konsinyasi::class, 'id_supplier', 'id_supplier');
     }
+
+    /**
+     * Format kode tampilan supplier sesuai UI (contoh: SUP-01).
+     */
+    public function kodeSupplier(): string
+    {
+        return 'SUP-'.str_pad((string) $this->id_supplier, 2, '0', STR_PAD_LEFT);
+    }
+
+    /**
+     * Varian warna badge semantik berdasarkan jenis supplier.
+     */
+    public function badgeVariant(): string
+    {
+        return match ($this->jenis_supplier) {
+            'Kredit' => 'info',
+            'COD' => 'success',
+            'Konsinyasi' => 'warning',
+            default => 'muted',
+        };
+    }
 }
