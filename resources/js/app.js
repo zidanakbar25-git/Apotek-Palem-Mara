@@ -1,3 +1,5 @@
+import { initHargaModule } from './harga-calculator';
+
 const BULAN_ID = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'];
 const SIDEBAR_STORAGE_KEY = 'apm_sidebar_collapsed';
 const SESSION_TIMEOUT_SECONDS = 1800;
@@ -291,4 +293,5 @@ document.addEventListener('DOMContentLoaded', () => {
     initModals();
     initClockAndSessionTimer();
     initFlashToasts();
+    initHargaModule();
 });

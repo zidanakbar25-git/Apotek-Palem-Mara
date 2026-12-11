@@ -46,7 +46,7 @@ class AuthenticatedSessionController extends Controller
         $authenticated = Auth::attempt([
             'username' => trim($credentials['username']),
             'password' => $credentials['password'],
-            'is_active' => true,
+            'status' => 'Aktif',
         ]);
 
         if (! $authenticated) {

@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\Auth\AuthenticatedSessionController;
+use App\Http\Controllers\HargaBarangController;
 use App\Http\Controllers\ModulePageController;
 use App\Models\User;
 use Illuminate\Support\Facades\Auth;
@@ -51,6 +52,16 @@ Route::middleware('auth')->group(function (): void {
         ->defaults('module', 'barang')
         ->middleware('permission:route:barang')
         ->name('barang.index');
+
+    // Modul Perhitungan Harga & Catatan Perubahan Harga (per Barang)
+    Route::prefix('/data-obat/{barang}/harga')
+        ->middleware('permission:barang:price')
+        ->name('barang.harga.')
+        ->group(function (): void {
+            Route::get('/', [HargaBarangController::class, 'show'])->name('show');
+            Route::post('/hitung', [HargaBarangController::class, 'calculate'])->name('calculate');
+            Route::put('/', [HargaBarangController::class, 'update'])->name('update');
+        });
 
     Route::get('/barang-masuk', [ModulePageController::class, 'show'])
         ->defaults('module', 'penerimaan')
