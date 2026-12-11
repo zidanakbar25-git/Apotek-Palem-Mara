@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use Database\Factories\UserFactory;
+use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
@@ -70,11 +71,38 @@ class User extends Authenticatable
     }
 
     /**
+     * Alias kompatibilitas untuk atribut nama_lengkap.
+     *
+     * @return Attribute<string, string>
+     */
+    protected function name(): Attribute
+    {
+        return Attribute::make(
+            get: fn (mixed $value, array $attributes): string => (string) ($attributes['nama_lengkap'] ?? $value ?? ''),
+            set: fn (string $value): array => ['nama_lengkap' => $value],
+        );
+    }
+
+    /**
+     * Alias kompatibilitas untuk atribut status (Aktif/Nonaktif).
+     *
+     * @return Attribute<bool, bool>
+     */
+    protected function isActive(): Attribute
+    {
+        return Attribute::make(
+            get: fn (mixed $value, array $attributes): bool => ($attributes['status'] ?? null) === 'Aktif' || $value === true,
+            set: fn (bool $value): array => ['status' => $value ? 'Aktif' : 'Nonaktif'],
+        );
+    }
+
+    /**
      * Dapatkan inisial 2 huruf nama petugas untuk avatar sidebar.
      */
     public function initials(): string
     {
-        $clean = preg_replace('/^(H\.|Apt\.)\s*/i', '', trim($this->name)) ?? $this->name;
+        $displayName = (string) ($this->nama_lengkap ?? $this->name ?? '');
+        $clean = preg_replace('/^(H\.|Apt\.)\s*/i', '', trim($displayName)) ?? $displayName;
         $parts = preg_split('/\s+/', trim($clean)) ?: [];
         $letters = '';
 
