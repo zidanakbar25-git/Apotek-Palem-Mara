@@ -15,6 +15,21 @@ use Throwable;
 
 class BarangMasterController extends Controller
 {
+    /** @var list<string> */
+    private const JENIS = [
+        'Obat Biasa',
+        'Konsinyasi',
+        'Prekursor',
+        'Alat Kesehatan',
+    ];
+
+    /** @var list<string> */
+    private const GOLONGAN = [
+        'Bebas',
+        'Bebas Terbatas',
+        'Keras',
+    ];
+
     /**
      * Tampilkan halaman Data Obat & Master beserta 4 sub-tab (Katalog Obat, Supplier, Satuan Baku, Kategori & Margin).
      */
@@ -49,8 +64,22 @@ class BarangMasterController extends Controller
             if ($activeTab === 'katalog' && Schema::hasTable('barang')) {
                 $barangs = Barang::query()
                     ->with(['kategori', 'supplier', 'satuanJual', 'satuanBeli', 'batchBarang'])
+                    ->when($request->filled('search'), function ($query) use ($request): void {
+                        $search = (string) $request->query('search');
+
+                        $query->where(function ($q) use ($search): void {
+                            $q->where('kode_barang', 'like', "%{$search}%")
+                                ->orWhere('nama_barang', 'like', "%{$search}%")
+                                ->orWhere('kandungan', 'like', "%{$search}%");
+                        });
+                    })
+                    ->when($request->filled('jenis_barang'), fn ($q) => $q->where('jenis_barang', (string) $request->query('jenis_barang')))
+                    ->when($request->filled('golongan_obat'), fn ($q) => $q->where('golongan_obat', (string) $request->query('golongan_obat')))
+                    ->when($request->filled('id_kategori'), fn ($q) => $q->where('id_kategori', $request->query('id_kategori')))
+                    ->when($request->filled('id_supplier'), fn ($q) => $q->where('id_supplier', $request->query('id_supplier')))
                     ->orderBy('kode_barang')
-                    ->get();
+                    ->paginate(10)
+                    ->withQueryString();
             }
         } catch (Throwable) {
             // Biarkan koleksi kosong jika koneksi database belum tersedia
@@ -64,6 +93,10 @@ class BarangMasterController extends Controller
             'kategoris' => $kategoris,
             'satuans' => $satuans,
             'barangs' => $barangs,
+            'jenisBarang' => self::JENIS,
+            'golonganObat' => self::GOLONGAN,
+            'canCrudBarang' => $request->user()?->hasPermission('barang:crud') ?? false,
+            'canEditPrice' => $request->user()?->hasPermission('barang:price') ?? false,
             'canEditCategory' => $request->user()?->hasPermission('barang:category_edit') ?? false,
         ]);
     }

@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\Auth\AuthenticatedSessionController;
+use App\Http\Controllers\BarangController;
 use App\Http\Controllers\BarangMasterController;
 use App\Http\Controllers\HargaBarangController;
 use App\Http\Controllers\KategoriController;
@@ -46,6 +47,8 @@ Route::prefix('s/{slot}')
             ->name('barang.index');
 
         Route::middleware('permission:barang:crud')->group(function (): void {
+            Route::get('/data-obat/create', [BarangController::class, 'create'])->name('barang.create');
+            Route::post('/data-obat', [BarangController::class, 'store'])->name('barang.store');
             Route::post('/data-obat/supplier', [SupplierController::class, 'store'])->name('barang.supplier.store');
             Route::put('/data-obat/supplier/{supplier}', [SupplierController::class, 'update'])->name('barang.supplier.update');
             Route::post('/data-obat/satuan', [BarangMasterController::class, 'storeSatuan'])->name('barang.satuan.store');
@@ -65,6 +68,12 @@ Route::prefix('s/{slot}')
                 Route::post('/hitung', [HargaBarangController::class, 'calculate'])->name('calculate');
                 Route::put('/', [HargaBarangController::class, 'update'])->name('update');
             });
+
+        Route::middleware('permission:barang:crud')->group(function (): void {
+            Route::get('/data-obat/{barang}/edit', [BarangController::class, 'edit'])->name('barang.edit');
+            Route::match(['put', 'patch'], '/data-obat/{barang}', [BarangController::class, 'update'])->name('barang.update');
+            Route::delete('/data-obat/{barang}', [BarangController::class, 'destroy'])->name('barang.destroy');
+        });
 
         Route::get('/barang-masuk', [ModulePageController::class, 'show'])
             ->defaults('module', 'penerimaan')
