@@ -105,16 +105,25 @@ class BarangMasterSupplierKategoriTest extends TestCase
         $this->assertStringContainsString('id="supplierModal"', $html);
     }
 
-    public function test_kategori_tab_is_readonly_for_staff_and_editable_for_apoteker(): void
+    public function test_kategori_tab_is_editable_for_both_staff_and_apoteker(): void
     {
         $kat1 = new Kategori(['nama_kategori' => 'Fast Moving', 'margin_min' => 15.00, 'margin_max' => 30.00]);
         $kat1->id_kategori = 1;
         $kat3 = new Kategori(['nama_kategori' => 'Barang > Rp80 Ribu', 'margin_min' => 10.00, 'margin_max' => 25.00]);
         $kat3->id_kategori = 3;
 
-        // 1. Staff: Akses hanya baca (sesuai gambar UI)
         $staff = $this->makeUser('Staff', 'Siti Rahmawati', 'staff');
-        $this->actingAs($staff);
+        $apoteker = $this->makeUser('Apoteker', 'Apt. Rina Sari, S.Farm', 'apoteker');
+
+        $this->assertTrue($staff->hasPermission('barang:category_edit'));
+        $this->assertTrue($apoteker->hasPermission('barang:category_edit'));
+
+        // 1. Staff: Akses tambah & ubah kategori margin aktif
+        $this->actingAs($staff)
+            ->get(route('barang.index', ['tab' => 'kategori']))
+            ->assertOk()
+            ->assertSee('+ Tambah Kategori')
+            ->assertDontSee('Akses hanya baca.');
 
         $staffHtml = view('barang.index', [
             'pageTitle' => 'Data Obat & Master',
@@ -124,20 +133,20 @@ class BarangMasterSupplierKategoriTest extends TestCase
             'kategoris' => collect([$kat1, $kat3]),
             'satuans' => collect(),
             'barangs' => collect(),
-            'canEditCategory' => false,
+            'canEditCategory' => $staff->hasPermission('barang:category_edit'),
         ])->render();
 
         $this->assertStringContainsString('Kategori &amp; Rentang Margin', $staffHtml);
-        $this->assertStringContainsString('Acuan persentase margin pada kalkulator harga jual. Akses hanya baca.', $staffHtml);
+        $this->assertStringNotContainsString('Akses hanya baca.', $staffHtml);
         $this->assertStringContainsString('CAT-1', $staffHtml);
         $this->assertStringContainsString('Fast Moving', $staffHtml);
         $this->assertStringContainsString('15%', $staffHtml);
         $this->assertStringContainsString('30%', $staffHtml);
-        $this->assertStringNotContainsString('+ Tambah Kategori', $staffHtml);
-        $this->assertStringNotContainsString('id="kategoriModal"', $staffHtml);
+        $this->assertStringContainsString('+ Tambah Kategori', $staffHtml);
+        $this->assertStringContainsString('id="kategoriModal"', $staffHtml);
+        $this->assertStringContainsString('data-edit-kategori', $staffHtml);
 
-        // 2. Apoteker: Akses tambah & ubah kategori margin (FR-014, FR-015)
-        $apoteker = $this->makeUser('Apoteker', 'Apt. Rina Sari, S.Farm', 'apoteker');
+        // 2. Apoteker: Akses tambah & ubah kategori margin aktif
         $this->actingAs($apoteker);
 
         $apotekerHtml = view('barang.index', [
@@ -148,7 +157,7 @@ class BarangMasterSupplierKategoriTest extends TestCase
             'kategoris' => collect([$kat1, $kat3]),
             'satuans' => collect(),
             'barangs' => collect(),
-            'canEditCategory' => true,
+            'canEditCategory' => $apoteker->hasPermission('barang:category_edit'),
         ])->render();
 
         $this->assertStringNotContainsString('Akses hanya baca.', $apotekerHtml);
@@ -157,12 +166,20 @@ class BarangMasterSupplierKategoriTest extends TestCase
         $this->assertStringContainsString('data-edit-kategori', $apotekerHtml);
     }
 
-    public function test_server_blocks_staff_from_mutating_kategori_and_kasir_from_supplier(): void
+    public function test_server_blocks_owner_and_kasir_from_mutating_kategori_and_supplier(): void
     {
-        $staff = $this->makeUser('Staff', 'Siti Rahmawati', 'staff');
+        $owner = $this->makeUser('Owner', 'H. Hendra Wijaya', 'owner');
         $kasir = $this->makeUser('Kasir', 'Budi Santoso', 'kasir');
 
-        $this->actingAs($staff)
+        $this->actingAs($owner)
+            ->post(route('barang.kategori.store'), [
+                'nama_kategori' => 'Kategori Ilegal',
+                'margin_min' => 10,
+                'margin_max' => 20,
+            ])
+            ->assertForbidden();
+
+        $this->actingAs($kasir)
             ->post(route('barang.kategori.store'), [
                 'nama_kategori' => 'Kategori Ilegal',
                 'margin_min' => 10,

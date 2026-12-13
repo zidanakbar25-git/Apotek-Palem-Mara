@@ -118,9 +118,5 @@ Route::prefix('s/{slot}')
 
         // Administrasi & Pengawasan
         require __DIR__.'/modules/akun.php';
-
-        Route::get('/riwayat-perubahan', [ModulePageController::class, 'show'])
-            ->defaults('module', 'audit')
-            ->middleware('permission:route:audit')
-            ->name('audit.index');
+        require __DIR__.'/modules/audit.php';
     });

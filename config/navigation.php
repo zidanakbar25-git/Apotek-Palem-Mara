@@ -57,6 +57,7 @@ return [
             'route:impor',
             'barang:crud',
             'barang:price',
+            'barang:category_edit',
             'penerimaan:input',
             'penerimaan:correct',
             'belanja:manage',
