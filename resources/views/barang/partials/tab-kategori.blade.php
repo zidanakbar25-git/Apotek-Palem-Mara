@@ -79,7 +79,7 @@
 </div>
 
 @if ($canEditCategory)
-    {{-- Modal Tambah / Ubah Kategori Margin (FR-014, FR-015 — Khusus Apoteker) --}}
+    {{-- Modal Tambah / Ubah Kategori Margin (FR-014, FR-015 — Apoteker & Staff) --}}
     <div class="modal-backdrop" id="kategoriModal" role="dialog" aria-modal="true" aria-labelledby="kategoriModalTitle">
         <div class="card modal-card" style="max-width: 480px;">
             <div class="flex items-center justify-between gap-2">

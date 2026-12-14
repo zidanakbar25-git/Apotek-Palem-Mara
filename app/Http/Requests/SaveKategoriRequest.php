@@ -10,7 +10,7 @@ use Illuminate\Validation\Rule;
 class SaveKategoriRequest extends FormRequest
 {
     /**
-     * Pastikan hanya peran dengan izin barang:category_edit (Apoteker) yang dapat menambah/mengubah kategori margin.
+     * Pastikan hanya peran dengan izin barang:category_edit (Apoteker & Staff) yang dapat menambah/mengubah kategori margin.
      */
     public function authorize(): bool
     {
