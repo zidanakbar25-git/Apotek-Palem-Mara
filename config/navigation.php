@@ -151,6 +151,7 @@ return [
                     'label' => 'Stok Batch & Kartu Stok',
                     'icon' => 'layers',
                     'perm' => 'route:stok',
+                    'in_sidebar' => true,
                     'desc' => 'Monitoring batch, kedaluwarsa, karantina ED, dan mutasi kartu stok.',
                 ],
                 [
