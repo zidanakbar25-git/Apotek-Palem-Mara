@@ -7,6 +7,7 @@ use App\Http\Controllers\HargaBarangController;
 use App\Http\Controllers\KategoriController;
 use App\Http\Controllers\ModulePageController;
 use App\Http\Controllers\SupplierController;
+use App\Http\Controllers\PenerimaanController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', [AuthenticatedSessionController::class, 'create'])->name('home');
@@ -75,10 +76,33 @@ Route::prefix('s/{slot}')
             Route::delete('/data-obat/{barang}', [BarangController::class, 'destroy'])->name('barang.destroy');
         });
 
-        Route::get('/barang-masuk', [ModulePageController::class, 'show'])
-            ->defaults('module', 'penerimaan')
-            ->middleware('permission:route:penerimaan')
-            ->name('penerimaan.index');
+        Route::prefix('/barang-masuk')
+        ->name('penerimaan.')
+        ->middleware('permission:route:penerimaan')
+        ->group(function (): void {
+            Route::get('/', [PenerimaanController::class, 'index'])
+                ->name('index');
+
+            Route::get('/create', [PenerimaanController::class, 'create'])
+                ->middleware('permission:barang:crud')
+                ->name('create');
+
+            Route::post('/', [PenerimaanController::class, 'store'])
+                ->middleware('permission:barang:crud')
+                ->name('store');
+
+            Route::get('/{id}', [PenerimaanController::class, 'show'])
+                ->name('show');
+            
+            Route::post('/preview', [PenerimaanController::class, 'preview'])
+                ->middleware('permission:barang:crud')
+                ->name('preview');
+            
+            Route::get('/barang-masuk', [ModulePageController::class, 'show'])
+                ->defaults('module', 'penerimaan')
+                ->middleware('permission:route:penerimaan')
+                ->name('penerimaan.index');
+        });
 
         require __DIR__.'/modules/stok.php';
 
