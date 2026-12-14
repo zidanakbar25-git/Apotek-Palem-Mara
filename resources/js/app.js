@@ -1,4 +1,5 @@
 import { initHargaModule } from './harga-calculator';
+import { initStockOpnameModule } from './stock-opname';
 
 const BULAN_ID = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'];
 const SIDEBAR_STORAGE_KEY = 'apm_sidebar_collapsed';
@@ -294,4 +295,5 @@ document.addEventListener('DOMContentLoaded', () => {
     initClockAndSessionTimer();
     initFlashToasts();
     initHargaModule();
+    initStockOpnameModule();
 });
