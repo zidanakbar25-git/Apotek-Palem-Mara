@@ -6,9 +6,7 @@ use App\Http\Controllers\BarangMasterController;
 use App\Http\Controllers\HargaBarangController;
 use App\Http\Controllers\KategoriController;
 use App\Http\Controllers\ModulePageController;
-use App\Http\Controllers\StockOpnameController;
 use App\Http\Controllers\SupplierController;
-use App\Http\Controllers\PenerimaanController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', [AuthenticatedSessionController::class, 'create'])->name('home');
@@ -77,34 +75,7 @@ Route::prefix('s/{slot}')
             Route::delete('/data-obat/{barang}', [BarangController::class, 'destroy'])->name('barang.destroy');
         });
 
-        Route::prefix('/barang-masuk')
-        ->name('penerimaan.')
-        ->middleware('permission:route:penerimaan')
-        ->group(function (): void {
-            Route::get('/', [PenerimaanController::class, 'index'])
-                ->name('index');
-
-            Route::get('/create', [PenerimaanController::class, 'create'])
-                ->middleware('permission:barang:crud')
-                ->name('create');
-
-            Route::post('/', [PenerimaanController::class, 'store'])
-                ->middleware('permission:barang:crud')
-                ->name('store');
-
-            Route::get('/{id}', [PenerimaanController::class, 'show'])
-                ->name('show');
-            
-            Route::post('/preview', [PenerimaanController::class, 'preview'])
-                ->middleware('permission:barang:crud')
-                ->name('preview');
-            
-            Route::get('/barang-masuk', [ModulePageController::class, 'show'])
-                ->defaults('module', 'penerimaan')
-                ->middleware('permission:route:penerimaan')
-                ->name('penerimaan.index');
-        });
-
+        require __DIR__.'/modules/penerimaan.php';
         require __DIR__.'/modules/stok.php';
 
         Route::get('/daftar-belanja', [ModulePageController::class, 'show'])
@@ -112,22 +83,7 @@ Route::prefix('s/{slot}')
             ->middleware('permission:route:belanja')
             ->name('belanja.index');
 
-        Route::prefix('/stock-opname')
-            ->middleware('permission:route:opname')
-            ->name('opname.')
-            ->group(function (): void {
-                Route::get('/', [StockOpnameController::class, 'index'])->name('index');
-                Route::get('/{stockOpname}/export-excel', [StockOpnameController::class, 'exportExcel'])->name('export');
-
-                Route::middleware('permission:opname:draft')->group(function (): void {
-                    Route::post('/', [StockOpnameController::class, 'store'])->name('store');
-                    Route::put('/{stockOpname}/draf', [StockOpnameController::class, 'saveDraft'])->name('draft.save');
-                });
-
-                Route::post('/{stockOpname}/konfirmasi', [StockOpnameController::class, 'confirm'])
-                    ->middleware('permission:opname:final')
-                    ->name('confirm');
-            });
+        require __DIR__.'/modules/opname.php';
 
         Route::get('/konsinyasi', [ModulePageController::class, 'show'])
             ->defaults('module', 'konsinyasi')

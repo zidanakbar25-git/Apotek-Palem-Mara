@@ -1692,13 +1692,13 @@
     border-radius: 8px;
     font-size: 0.84rem;
     font-weight: 700;
-    color: var(--color-muted);
+    color: var(--color-text-muted);
     text-decoration: none;
     transition: background-color 0.15s ease, color 0.15s ease;
 }
 
 .tab-btn:hover {
-    color: var(--color-text);
+    color: var(--color-text-primary);
     background-color: var(--color-bg);
 }
 

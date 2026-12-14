@@ -8,12 +8,17 @@ use App\Models\DetailStockOpname;
 use App\Models\KartuStok;
 use App\Models\StockOpname;
 use App\Models\User;
+use App\Services\Audit\StockAdjustmentLoggerService;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 use InvalidArgumentException;
 
 class ConfirmStockOpnameService
 {
+    public function __construct(
+        private readonly ?StockAdjustmentLoggerService $adjustmentLogger = null,
+    ) {}
+
     /**
      * Validasi alasan selisih, kunci sesi menjadi Final, sesuaikan stok batch (Opsi A: delta),
      * serta catat kartu stok dan activity log dalam satu transaksi atomik.
@@ -130,7 +135,6 @@ class ConfirmStockOpnameService
                 $adjustedBatches++;
 
                 $alasanText = trim((string) $detail->alasan);
-                $signedDiff = $selisih > 0 ? "+{$selisih}" : (string) $selisih;
 
                 KartuStok::create([
                     'id_barang' => $batch->id_barang,
@@ -147,14 +151,29 @@ class ConfirmStockOpnameService
                 ]);
                 $kartuStokCount++;
 
-                ActivityLog::create([
-                    'id_user' => $user->id_user,
-                    'tanggal' => $confirmedAt,
-                    'role_snapshot' => $user->role,
-                    'aktivitas' => 'Penyesuaian Stok',
-                    'referensi' => $lockedOpname->periode,
-                    'keterangan' => "Validasi Final {$lockedOpname->label}: {$namaBarang} Batch {$batch->nomor_batch} selisih {$signedDiff} {$satuan} ({$alasanText})",
-                ]);
+                if ($barang !== null) {
+                    $logger = $this->adjustmentLogger ?? app(StockAdjustmentLoggerService::class);
+                    $logger->record(
+                        barang: $barang,
+                        user: $user,
+                        selisihQty: $selisih,
+                        alasan: $alasanText,
+                        referensi: $lockedOpname->periode,
+                        sumberPenyesuaian: "Validasi Final {$lockedOpname->label}",
+                        batch: $batch,
+                        tanggal: $confirmedAt,
+                    );
+                } else {
+                    $signedDiff = $selisih > 0 ? "+{$selisih}" : (string) $selisih;
+                    ActivityLog::create([
+                        'id_user' => $user->id_user,
+                        'tanggal' => $confirmedAt,
+                        'role_snapshot' => $user->role,
+                        'aktivitas' => ActivityLog::AKTIVITAS_PENYESUAIAN_STOK,
+                        'referensi' => $lockedOpname->periode,
+                        'keterangan' => "Validasi Final {$lockedOpname->label}: {$namaBarang} Batch {$batch->nomor_batch} selisih {$signedDiff} {$satuan} ({$alasanText})",
+                    ]);
+                }
                 $activityLogCount++;
             }
 
@@ -163,7 +182,7 @@ class ConfirmStockOpnameService
                     'id_user' => $user->id_user,
                     'tanggal' => $confirmedAt,
                     'role_snapshot' => $user->role,
-                    'aktivitas' => 'Penyesuaian Stok',
+                    'aktivitas' => ActivityLog::AKTIVITAS_PENYESUAIAN_STOK,
                     'referensi' => $lockedOpname->periode,
                     'keterangan' => "Validasi Final {$lockedOpname->label} ({$lockedOpname->cakupan}): tidak ada selisih stok.",
                 ]);

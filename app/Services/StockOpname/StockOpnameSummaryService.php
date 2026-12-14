@@ -51,7 +51,7 @@ class StockOpnameSummaryService
         $today = Carbon::today();
         $nearEdLimit = $today->copy()->addDays(90);
 
-        $rows = $details->map(function (DetailStockOpname $detail) use ($previousStocksByBatch, $today, $nearEdLimit): array {
+        $rows = $details->map(function (DetailStockOpname $detail) use ($previousStocksByBatch, $nearEdLimit): array {
             $batch = $detail->batchBarang;
             $barang = $batch?->barang;
 
@@ -69,7 +69,7 @@ class StockOpnameSummaryService
             $deltaDariLalu = $prevStokFisik !== null ? $stokFisik - $prevStokFisik : null;
 
             $edDate = $batch?->tanggal_kadaluarsa;
-            $isExpired = $edDate !== null && $edDate->lt($today);
+            $isExpired = $batch !== null && $batch->isExpired();
             $isNearEd = $edDate !== null && ! $isExpired && $edDate->lte($nearEdLimit);
 
             $statusSelisih = $selisih < 0 ? 'kurang' : ($selisih > 0 ? 'lebih' : 'sesuai');

@@ -2,7 +2,9 @@
 
 namespace App\Http\Requests;
 
+use Closure;
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Support\Carbon;
 use Illuminate\Validation\Rule;
 
 class StorePenerimaanRequest extends FormRequest
@@ -11,7 +13,7 @@ class StorePenerimaanRequest extends FormRequest
     {
         return $this->user() !== null
             && $this->user()->hasPermission('route:penerimaan')
-            && $this->user()->hasPermission('barang:crud');
+            && $this->user()->hasPermission('penerimaan:input');
     }
 
     public function rules(): array
@@ -79,6 +81,21 @@ class StorePenerimaanRequest extends FormRequest
             'detail.*.tanggal_kadaluarsa' => [
                 'required',
                 'date',
+                function (string $attribute, mixed $value, Closure $fail): void {
+                    if (! is_string($value) && ! is_numeric($value)) {
+                        return;
+                    }
+
+                    try {
+                        $edEndOfMonth = Carbon::parse((string) $value, 'Asia/Jakarta')->endOfMonth();
+                    } catch (\Throwable) {
+                        return;
+                    }
+
+                    if ($edEndOfMonth->lt(Carbon::now('Asia/Jakarta')->startOfDay())) {
+                        $fail('Tanggal kedaluwarsa tidak boleh berasal dari bulan yang sudah lewat.');
+                    }
+                },
             ],
 
             'detail.*.jumlah_kemasan' => [
@@ -116,26 +133,19 @@ class StorePenerimaanRequest extends FormRequest
     public function messages(): array
     {
         return [
-            'no_penerimaan.unique' =>
-                'Nomor penerimaan sudah digunakan.',
+            'no_penerimaan.unique' => 'Nomor penerimaan sudah digunakan.',
 
-            'no_faktur.unique' =>
-                'Nomor faktur sudah digunakan.',
+            'no_faktur.unique' => 'Nomor faktur sudah digunakan.',
 
-            'id_supplier.exists' =>
-                'Supplier tidak ditemukan.',
+            'id_supplier.exists' => 'Supplier tidak ditemukan.',
 
-            'detail.required' =>
-                'Minimal harus ada satu barang penerimaan.',
+            'detail.required' => 'Minimal harus ada satu barang penerimaan.',
 
-            'detail.*.nomor_batch.required' =>
-                'Nomor batch wajib diisi.',
+            'detail.*.nomor_batch.required' => 'Nomor batch wajib diisi.',
 
-            'detail.*.jumlah_kemasan.min' =>
-                'Jumlah kemasan minimal satu.',
+            'detail.*.jumlah_kemasan.min' => 'Jumlah kemasan minimal satu.',
 
-            'detail.*.harga_kemasan.min' =>
-                'Harga kemasan tidak boleh negatif.',
+            'detail.*.harga_kemasan.min' => 'Harga kemasan tidak boleh negatif.',
         ];
     }
 }

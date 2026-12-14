@@ -7,12 +7,18 @@ use App\Models\Barang;
 use App\Models\BatchBarang;
 use App\Models\DaftarBelanja;
 use App\Models\KartuStok;
+use App\Models\User;
+use App\Services\Audit\StockAdjustmentLoggerService;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 use InvalidArgumentException;
 
 class StockService
 {
+    public function __construct(
+        private readonly ?StockAdjustmentLoggerService $adjustmentLogger = null,
+    ) {}
+
     /**
      * Tambah stok pada batch tertentu (buat batch baru jika belum ada) dan tulis kartu stok.
      */
@@ -295,6 +301,23 @@ class StockService
                 stokSesudah: 0,
                 keterangan: $alasan,
             );
+
+            $barang = $locked->barang()->with('satuanJual')->first();
+            $actor = User::query()->find($userId);
+
+            if ($barang !== null && $actor !== null) {
+                $logger = $this->adjustmentLogger ?? app(StockAdjustmentLoggerService::class);
+                $logger->record(
+                    barang: $barang,
+                    user: $actor,
+                    selisihQty: -$stokSebelum,
+                    alasan: $alasan,
+                    referensi: $ref,
+                    sumberPenyesuaian: StockAdjustmentLoggerService::SUMBER_KARANTINA_ED,
+                    batch: $locked,
+                    tanggal: $kartu->tanggal,
+                );
+            }
 
             $masihAdaEd = BatchBarang::query()
                 ->where('id_barang', $locked->id_barang)

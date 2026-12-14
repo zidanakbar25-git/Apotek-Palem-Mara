@@ -51,10 +51,12 @@ class PenerimaanController extends Controller
 
         $supplier = Supplier::orderBy('nama_supplier')->get();
 
-        return view('penerimaan.index', compact(
-            'penerimaan',
-            'supplier'
-        ));
+        return view('penerimaan.index', [
+            'penerimaan' => $penerimaan,
+            'supplier' => $supplier,
+            'pageTitle' => 'Barang Masuk & Faktur',
+            'pageSubtitle' => 'Pencatatan barang masuk, tagihan faktur, pelunasan, dan retur supplier.',
+        ]);
     }
 
     /**
@@ -69,10 +71,12 @@ class PenerimaanController extends Controller
             ->orderBy('nama_barang')
             ->get();
 
-        return view('penerimaan.create', compact(
-            'supplier',
-            'barang'
-        ));
+        return view('penerimaan.create', [
+            'supplier' => $supplier,
+            'barang' => $barang,
+            'pageTitle' => 'Penerimaan Barang Baru',
+            'pageSubtitle' => 'Catat barang masuk dari supplier beserta nomor batch, kedaluwarsa, dan harga beli.',
+        ]);
     }
 
     /**
@@ -132,8 +136,7 @@ class PenerimaanController extends Controller
 
             if ($isiPerKemasan < 1) {
                 throw ValidationException::withMessages([
-                    "detail.$index.id_barang" =>
-                        'Isi per kemasan barang tidak valid.',
+                    "detail.$index.id_barang" => 'Isi per kemasan barang tidak valid.',
                 ]);
             }
 
@@ -194,6 +197,10 @@ class PenerimaanController extends Controller
             'detailPenerimaan.batchBarang',
         ])->findOrFail($id);
 
-        return view('penerimaan.show', compact('penerimaan'));
+        return view('penerimaan.show', [
+            'penerimaan' => $penerimaan,
+            'pageTitle' => "Detail Penerimaan {$penerimaan->no_penerimaan}",
+            'pageSubtitle' => "Faktur {$penerimaan->no_faktur} • {$penerimaan->supplier?->nama_supplier}",
+        ]);
     }
 }

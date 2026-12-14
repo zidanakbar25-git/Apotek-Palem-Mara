@@ -2,15 +2,17 @@
 
 namespace App\Services;
 
+use App\Models\ActivityLog;
 use App\Models\Barang;
 use App\Models\BatchBarang;
 use App\Models\DetailPenerimaan;
 use App\Models\KartuStok;
 use App\Models\Penerimaan;
 use App\Models\RiwayatHarga;
+use App\Models\User;
+use Carbon\Carbon;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
-use Carbon\Carbon;
 
 class PenerimaanService
 {
@@ -45,8 +47,7 @@ class PenerimaanService
 
                 if ($isiPerKemasan < 1) {
                     throw ValidationException::withMessages([
-                        "detail.$index.id_barang" =>
-                            'Isi per kemasan barang tidak valid.',
+                        "detail.$index.id_barang" => 'Isi per kemasan barang tidak valid.',
                     ]);
                 }
 
@@ -71,17 +72,18 @@ class PenerimaanService
             /*
              * 2. Simpan header penerimaan.
              */
-            $tenor = $data['tenor'] ?? null;
+            $tenor = $data['jenis_sumber'] === 'Faktur Kredit'
+                ? (int) ($data['tenor'] ?? 0)
+                : 0;
 
             $tanggalJatuhTempo = null;
 
-            if (
-                $data['jenis_sumber'] === 'Faktur Kredit'
-                && $tenor !== null
-            ) {
+            if ($data['jenis_sumber'] === 'Faktur Kredit') {
                 $tanggalJatuhTempo = $tanggal
                     ->copy()
-                    ->addDays((int) $tenor);
+                    ->addDays($tenor);
+            } elseif ($data['jenis_sumber'] === 'COD') {
+                $tanggalJatuhTempo = $tanggal->copy();
             }
 
             $penerimaan = Penerimaan::create([
@@ -130,9 +132,8 @@ class PenerimaanService
                         !== $tanggalKadaluarsa->format('Y-m-d')
                     ) {
                         throw ValidationException::withMessages([
-                            'detail' =>
-                                "Tanggal kedaluwarsa batch {$nomorBatch} "
-                                . 'tidak sesuai dengan batch yang sudah ada.',
+                            'detail' => "Tanggal kedaluwarsa batch {$nomorBatch} "
+                                .'tidak sesuai dengan batch yang sudah ada.',
                         ]);
                     }
                 } else {
@@ -169,8 +170,7 @@ class PenerimaanService
                     'diskon_1' => $item['diskon_1'] ?? 0,
                     'diskon_2' => $item['diskon_2'] ?? 0,
                     'ppn' => $item['ppn'] ?? 0,
-                    'harga_beli_satuan' =>
-                        $rincian['harga_beli_satuan'],
+                    'harga_beli_satuan' => $rincian['harga_beli_satuan'],
                     'subtotal' => $rincian['subtotal'],
                 ]);
 
@@ -210,6 +210,19 @@ class PenerimaanService
 
                     $barang->update([
                         'harga_beli' => $hargaBaru,
+                    ]);
+
+                    $actor = User::query()->find($idUser);
+                    $oldFormatted = 'Rp '.number_format((int) round($hargaLama), 0, ',', '.');
+                    $newFormatted = 'Rp '.number_format((int) round($hargaBaru), 0, ',', '.');
+
+                    ActivityLog::create([
+                        'id_user' => $idUser,
+                        'tanggal' => $tanggal,
+                        'role_snapshot' => (string) ($actor?->role ?? 'Petugas'),
+                        'aktivitas' => ActivityLog::AKTIVITAS_HARGA_BELI,
+                        'referensi' => $penerimaan->no_faktur,
+                        'keterangan' => "{$barang->nama_barang}: {$oldFormatted} -> {$newFormatted} (Barang Masuk {$penerimaan->no_faktur})",
                     ]);
                 }
             }

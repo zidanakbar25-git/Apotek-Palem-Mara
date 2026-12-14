@@ -8,7 +8,7 @@
     <div class="space-y-5">
 
         @if (session('success'))
-            <x-alert type="success" :message="session('success')" />
+            <x-alert variant="success">{{ session('success') }}</x-alert>
         @endif
 
         
@@ -43,7 +43,7 @@
                 </p>
             </div>
 
-            @if (auth()->user()->hasPermission('barang:crud'))
+            @if (auth()->user()->hasPermission('penerimaan:input'))
                 <a href="{{ route('penerimaan.create') }}"
                 style="
                     background-color: #16834A;
