@@ -6,6 +6,7 @@ use App\Http\Controllers\BarangMasterController;
 use App\Http\Controllers\HargaBarangController;
 use App\Http\Controllers\KategoriController;
 use App\Http\Controllers\ModulePageController;
+use App\Http\Controllers\StockOpnameController;
 use App\Http\Controllers\SupplierController;
 use App\Http\Controllers\PenerimaanController;
 use Illuminate\Support\Facades\Route;
@@ -111,10 +112,22 @@ Route::prefix('s/{slot}')
             ->middleware('permission:route:belanja')
             ->name('belanja.index');
 
-        Route::get('/stock-opname', [ModulePageController::class, 'show'])
-            ->defaults('module', 'opname')
+        Route::prefix('/stock-opname')
             ->middleware('permission:route:opname')
-            ->name('opname.index');
+            ->name('opname.')
+            ->group(function (): void {
+                Route::get('/', [StockOpnameController::class, 'index'])->name('index');
+                Route::get('/{stockOpname}/export-excel', [StockOpnameController::class, 'exportExcel'])->name('export');
+
+                Route::middleware('permission:opname:draft')->group(function (): void {
+                    Route::post('/', [StockOpnameController::class, 'store'])->name('store');
+                    Route::put('/{stockOpname}/draf', [StockOpnameController::class, 'saveDraft'])->name('draft.save');
+                });
+
+                Route::post('/{stockOpname}/konfirmasi', [StockOpnameController::class, 'confirm'])
+                    ->middleware('permission:opname:final')
+                    ->name('confirm');
+            });
 
         Route::get('/konsinyasi', [ModulePageController::class, 'show'])
             ->defaults('module', 'konsinyasi')

@@ -166,10 +166,10 @@ return [
                 [
                     'id' => 'opname',
                     'route' => 'opname.index',
-                    'label' => 'Stock Opname (3 Bln)',
+                    'label' => 'Stock Opname',
                     'icon' => 'clipboard',
                     'perm' => 'route:opname',
-                    'desc' => 'Pencocokan stok fisik berkala per triwulan dan penyesuaian stok.',
+                    'desc' => 'Pencocokan stok fisik berkala sesuai rentang periode dan penyesuaian stok.',
                 ],
                 [
                     'id' => 'konsinyasi',

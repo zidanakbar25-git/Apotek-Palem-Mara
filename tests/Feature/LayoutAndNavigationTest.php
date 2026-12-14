@@ -103,7 +103,7 @@ class LayoutAndNavigationTest extends TestCase
             ->assertOk()
             ->assertSee('Data Obat &amp; Master', false)
             ->assertSee('Barang Masuk &amp; Faktur', false)
-            ->assertSee('Stock Opname (3 Bln)')
+            ->assertSee('Stock Opname')
             ->assertDontSee('Kasir (POS)')
             ->assertDontSee('Pengeluaran &amp; Kas', false);
 
