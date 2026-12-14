@@ -80,10 +80,7 @@ Route::prefix('s/{slot}')
             ->middleware('permission:route:penerimaan')
             ->name('penerimaan.index');
 
-        Route::get('/stok-batch', [ModulePageController::class, 'show'])
-            ->defaults('module', 'stok')
-            ->middleware('permission:route:stok')
-            ->name('stok.index');
+        require __DIR__.'/modules/stok.php';
 
         Route::get('/daftar-belanja', [ModulePageController::class, 'show'])
             ->defaults('module', 'belanja')
