@@ -8,6 +8,7 @@ use App\Models\Satuan;
 use App\Models\Supplier;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\Validation\Rule;
 use Illuminate\View\View;
@@ -42,6 +43,8 @@ class BarangMasterController extends Controller
 
         $allowedTabs = ['katalog', 'supplier', 'satuan', 'kategori'];
         $activeTab = in_array($requestedTab, $allowedTabs, true) ? $requestedTab : 'katalog';
+        $viewMode = $request->query('view') === 'table' ? 'table' : 'card';
+        $kondisiStok = (string) $request->query('kondisi_stok', '');
 
         $suppliers = collect();
         $kategoris = collect();
@@ -62,10 +65,14 @@ class BarangMasterController extends Controller
             }
 
             if ($activeTab === 'katalog' && Schema::hasTable('barang')) {
+                $startOfCurrentMonth = Carbon::now('Asia/Jakarta')->startOfMonth()->toDateString();
+                $nearEdLimit = Carbon::now('Asia/Jakarta')->addDays(90)->endOfDay()->toDateString();
+                $validStockSql = 'COALESCE((SELECT SUM(stok) FROM batch_barang WHERE batch_barang.id_barang = barang.id_barang AND stok > 0 AND status_karantina = 0 AND tanggal_kadaluarsa >= ?), 0)';
+
                 $barangs = Barang::query()
                     ->with(['kategori', 'supplier', 'satuanJual', 'satuanBeli', 'batchBarang'])
                     ->when($request->filled('search'), function ($query) use ($request): void {
-                        $search = (string) $request->query('search');
+                        $search = trim((string) $request->query('search'));
 
                         $query->where(function ($q) use ($search): void {
                             $q->where('kode_barang', 'like', "%{$search}%")
@@ -77,8 +84,20 @@ class BarangMasterController extends Controller
                     ->when($request->filled('golongan_obat'), fn ($q) => $q->where('golongan_obat', (string) $request->query('golongan_obat')))
                     ->when($request->filled('id_kategori'), fn ($q) => $q->where('id_kategori', $request->query('id_kategori')))
                     ->when($request->filled('id_supplier'), fn ($q) => $q->where('id_supplier', $request->query('id_supplier')))
+                    ->when($kondisiStok === 'habis', fn ($q) => $q->whereRaw("{$validStockSql} <= 0", [$startOfCurrentMonth]))
+                    ->when($kondisiStok === 'menipis', fn ($q) => $q->whereRaw("{$validStockSql} > 0 AND {$validStockSql} <= barang.stok_minimum", [$startOfCurrentMonth, $startOfCurrentMonth]))
+                    ->when($kondisiStok === 'ed', function ($q) use ($startOfCurrentMonth, $nearEdLimit): void {
+                        $q->whereHas('batchBarang', function ($bq) use ($startOfCurrentMonth, $nearEdLimit): void {
+                            $bq->where('stok', '>', 0)
+                                ->where(function ($sub) use ($startOfCurrentMonth, $nearEdLimit): void {
+                                    $sub->where('status_karantina', true)
+                                        ->orWhereDate('tanggal_kadaluarsa', '<', $startOfCurrentMonth)
+                                        ->orWhereDate('tanggal_kadaluarsa', '<=', $nearEdLimit);
+                                });
+                        });
+                    })
                     ->orderBy('kode_barang')
-                    ->paginate(10)
+                    ->paginate(12)
                     ->withQueryString();
             }
         } catch (Throwable) {
@@ -89,6 +108,8 @@ class BarangMasterController extends Controller
             'pageTitle' => 'Data Obat & Master',
             'pageSubtitle' => 'Katalog obat, harga jual, supplier, satuan, dan kategori margin.',
             'activeTab' => $activeTab,
+            'viewMode' => $viewMode,
+            'kondisiStok' => $kondisiStok,
             'suppliers' => $suppliers,
             'kategoris' => $kategoris,
             'satuans' => $satuans,

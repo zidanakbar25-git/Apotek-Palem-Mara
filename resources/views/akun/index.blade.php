@@ -285,9 +285,11 @@
                     type="text"
                     id="edit_username"
                     name="username"
-                    class="input-field"
-                    required
+                    class="input-field mono"
+                    style="background: var(--color-bg);"
+                    readonly
                 />
+                <span class="form-hint">Username bersifat tetap dan tidak dapat diubah setelah akun dibuat.</span>
             </div>
 
             <div class="form-group mb-0">

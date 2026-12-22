@@ -14,6 +14,10 @@ Route::get('/', [AuthenticatedSessionController::class, 'create'])->name('home')
 Route::get('/login', [AuthenticatedSessionController::class, 'create'])->name('login');
 Route::post('/login', [AuthenticatedSessionController::class, 'store'])->name('login.store');
 
+Route::get('/media/obat/{filename}', [BarangController::class, 'serveFoto'])
+    ->where('filename', '[A-Za-z0-9._-]+')
+    ->name('barang.foto.serve');
+
 Route::prefix('s/{slot}')
     ->where(['slot' => '[A-Za-z0-9_-]{6,32}'])
     ->middleware(['auth', 'idle.timeout'])
@@ -72,8 +76,15 @@ Route::prefix('s/{slot}')
         Route::middleware('permission:barang:crud')->group(function (): void {
             Route::get('/data-obat/{barang}/edit', [BarangController::class, 'edit'])->name('barang.edit');
             Route::match(['put', 'patch'], '/data-obat/{barang}', [BarangController::class, 'update'])->name('barang.update');
+            Route::patch('/data-obat/{barang}/toggle-status', [BarangController::class, 'toggleStatus'])->name('barang.toggle-status');
+            Route::post('/data-obat/{barang}/foto', [BarangController::class, 'uploadFoto'])->name('barang.foto.upload');
+            Route::delete('/data-obat/{barang}/foto', [BarangController::class, 'deleteFoto'])->name('barang.foto.delete');
             Route::delete('/data-obat/{barang}', [BarangController::class, 'destroy'])->name('barang.destroy');
         });
+
+        Route::get('/data-obat/{barang}', [BarangController::class, 'show'])
+            ->middleware('permission:route:barang')
+            ->name('barang.show');
 
         require __DIR__.'/modules/penerimaan.php';
         require __DIR__.'/modules/stok.php';

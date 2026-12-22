@@ -1,206 +1,147 @@
 @extends('layouts.app')
 
-@section('title', 'Penerimaan Barang')
-@section('page_title', 'Penerimaan Barang')
-@section('page_subtitle', 'Daftar penerimaan barang dan faktur dari supplier.')
+@section('title', $pageTitle ?? 'Barang Masuk & Faktur')
+@section('page_title', $pageTitle ?? 'Barang Masuk & Faktur')
+@section('page_subtitle', $pageSubtitle ?? 'Daftar penerimaan barang dan faktur dari supplier.')
 
 @section('content')
-    <div class="space-y-5">
+    @php
+        $hasFilter = request()->filled('search')
+            || request()->filled('id_supplier')
+            || request()->filled('tanggal_mulai')
+            || request()->filled('tanggal_selesai');
+    @endphp
 
-        @if (session('success'))
-            <x-alert variant="success">{{ session('success') }}</x-alert>
-        @endif
-
-        
-        {{-- Header Riwayat Penerimaan --}}
-        <div style="
-            background-color: #F1F7F2;
-            border: 1px solid #E0EBE2;
-            border-radius: 12px;
-            padding: 20px 24px;
-            display: flex;
-            flex-wrap: wrap;
-            align-items: center;
-            justify-content: space-between;
-            gap: 12px;
-        ">
+    <div class="card">
+        <div class="panel-header">
             <div>
-                <h2 style="
-                    font-size: 20px;
-                    font-weight: 700;
-                    color: #173D2D;
-                    margin: 0 0 5px 0;
-                ">
-                    Riwayat Penerimaan
-                </h2>
-
-                <p style="
-                    font-size: 14px;
-                    color: #718078;
-                    margin: 0;
-                ">
-                    Total {{ $penerimaan->total() }} transaksi penerimaan.
-                </p>
+                <div class="panel-title">Riwayat Barang Masuk ({{ $penerimaan->total() }} transaksi)</div>
+                <div class="panel-sub">Daftar penerimaan barang dari supplier beserta nomor faktur, jenis sumber, dan total tagihan.</div>
             </div>
 
             @if (auth()->user()->hasPermission('penerimaan:input'))
-                <a href="{{ route('penerimaan.create') }}"
-                style="
-                    background-color: #16834A;
-                    color: #FFFFFF;
-                    padding: 11px 18px;
-                    border-radius: 8px;
-                    font-size: 14px;
-                    font-weight: 600;
-                    text-decoration: none;
-                    display: inline-block;
-                ">
-                    + Penerimaan Baru
+                <a href="{{ route('penerimaan.create') }}" class="btn btn-primary btn-sm shrink-0">
+                    + Catat Barang Masuk
                 </a>
             @endif
         </div>
 
+        <div class="toolbar">
+            <form method="GET" action="{{ route('penerimaan.index') }}" class="flex flex-wrap items-center gap-2 flex-1">
+                <input
+                    type="text"
+                    name="search"
+                    value="{{ request('search') }}"
+                    placeholder="Cari nomor penerimaan, faktur, supplier..."
+                    aria-label="Cari penerimaan"
+                    class="input-field input-sm"
+                    style="max-width: 260px;"
+                />
 
-        {{-- Filter --}}
-        <div class="rounded-xl border border-[#E2EAE5] bg-white p-4">
-            <form method="GET"
-                  action="{{ route('penerimaan.index') }}"
-                  class="grid grid-cols-1 gap-3 md:grid-cols-2 lg:grid-cols-5">
+                <select name="id_supplier" aria-label="Filter supplier" class="select-field input-sm" style="max-width: 205px;">
+                    <option value="">Semua Supplier</option>
+                    @foreach ($supplier as $item)
+                        <option value="{{ $item->id_supplier }}" @selected((string) request('id_supplier') === (string) $item->id_supplier)>
+                            {{ $item->nama_supplier }}
+                        </option>
+                    @endforeach
+                </select>
 
-                <div class="lg:col-span-2">
-                    <label class="mb-1 block text-sm font-semibold">
-                        Cari penerimaan
-                    </label>
-                    <input type="text"
-                           name="search"
-                           value="{{ request('search') }}"
-                           placeholder="Nomor penerimaan, faktur, supplier..."
-                           class="form-input w-full">
-                </div>
+                <input
+                    type="date"
+                    name="tanggal_mulai"
+                    value="{{ request('tanggal_mulai') }}"
+                    aria-label="Filter dari tanggal"
+                    title="Dari tanggal"
+                    class="input-field input-sm"
+                    style="max-width: 155px;"
+                />
 
-                <div>
-                    <label class="mb-1 block text-sm font-semibold">
-                        Supplier
-                    </label>
-                    <select name="id_supplier" class="form-select w-full">
-                        <option value="">Semua supplier</option>
-                        @foreach ($supplier as $item)
-                            <option value="{{ $item->id_supplier }}"
-                                @selected(request('id_supplier') == $item->id_supplier)>
-                                {{ $item->nama_supplier }}
-                            </option>
-                        @endforeach
-                    </select>
-                </div>
+                <input
+                    type="date"
+                    name="tanggal_selesai"
+                    value="{{ request('tanggal_selesai') }}"
+                    aria-label="Filter sampai tanggal"
+                    title="Sampai tanggal"
+                    class="input-field input-sm"
+                    style="max-width: 155px;"
+                />
 
-                <div>
-                    <label class="mb-1 block text-sm font-semibold">
-                        Dari tanggal
-                    </label>
-                    <input type="date"
-                           name="tanggal_mulai"
-                           value="{{ request('tanggal_mulai') }}"
-                           class="form-input w-full">
-                </div>
+                <button type="submit" class="btn btn-tint btn-sm">Cari</button>
 
-                <div>
-                    <label class="mb-1 block text-sm font-semibold">
-                        Sampai tanggal
-                    </label>
-                    <input type="date"
-                           name="tanggal_selesai"
-                           value="{{ request('tanggal_selesai') }}"
-                           class="form-input w-full">
-                </div>
-
-                <div class="flex items-end gap-2 lg:col-span-5">
-                    <button type="submit" class="btn btn-primary">
-                        Cari
-                    </button>
-
-                    <a href="{{ route('penerimaan.index') }}"
-                       class="btn btn-secondary">
-                        Reset
-                    </a>
-                </div>
+                @if ($hasFilter)
+                    <a href="{{ route('penerimaan.index') }}" class="btn btn-outline btn-sm">Reset</a>
+                @endif
             </form>
         </div>
 
-        {{-- Tabel --}}
-        <div class="overflow-hidden rounded-xl border border-[#E2EAE5] bg-white">
-            <div class="overflow-x-auto">
-                <table class="w-full text-sm">
-                    <thead class="bg-[#F3F7F4] text-left text-[#53665B]">
+        <div class="table-wrap">
+            <table class="table-apm">
+                <thead>
+                    <tr>
+                        <th>No.</th>
+                        <th>No. Penerimaan</th>
+                        <th>No. Faktur</th>
+                        <th>Tanggal</th>
+                        <th>Supplier</th>
+                        <th>Jenis Sumber</th>
+                        <th class="text-right">Total</th>
+                        <th>Petugas</th>
+                        <th class="text-right">Aksi</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @forelse ($penerimaan as $index => $item)
+                        @php
+                            $sumberVariant = match ($item->jenis_sumber) {
+                                'Faktur Kredit' => 'info',
+                                'COD' => 'success',
+                                'Konsinyasi' => 'warning',
+                                default => 'muted',
+                            };
+                        @endphp
                         <tr>
-                            <th class="px-4 py-3">No.</th>
-                            <th class="px-4 py-3">No. Penerimaan</th>
-                            <th class="px-4 py-3">No. Faktur</th>
-                            <th class="px-4 py-3">Tanggal</th>
-                            <th class="px-4 py-3">Supplier</th>
-                            <th class="px-4 py-3">Jenis Sumber</th>
-                            <th class="px-4 py-3 text-right">Total</th>
-                            <th class="px-4 py-3">Petugas</th>
-                            <th class="px-4 py-3 text-center">Aksi</th>
+                            <td class="mono">{{ $penerimaan->firstItem() + $index }}</td>
+                            <td class="mono"><strong>{{ $item->no_penerimaan }}</strong></td>
+                            <td class="mono"><strong>{{ $item->no_faktur }}</strong></td>
+                            <td class="whitespace-nowrap">{{ $item->tanggal?->format('d/m/Y') }}</td>
+                            <td>{{ $item->supplier?->nama_supplier ?? '-' }}</td>
+                            <td>
+                                <x-badge :variant="$sumberVariant">{{ $item->jenis_sumber }}</x-badge>
+                            </td>
+                            <td class="text-right mono whitespace-nowrap">
+                                <strong>Rp {{ number_format((float) $item->total_penerimaan, 0, ',', '.') }}</strong>
+                            </td>
+                            <td class="text-[0.8rem]">{{ $item->user?->name ?? '-' }}</td>
+                            <td class="text-right whitespace-nowrap">
+                                <a
+                                    href="{{ route('penerimaan.show', $item->id_penerimaan) }}"
+                                    class="btn btn-outline btn-xs"
+                                >
+                                    Detail
+                                </a>
+                            </td>
                         </tr>
-                    </thead>
+                    @empty
+                        <tr>
+                            <td colspan="9">
+                                <div class="empty-state">
+                                    <div>Belum ada data penerimaan barang yang sesuai filter.</div>
+                                    @if ($hasFilter)
+                                        <a href="{{ route('penerimaan.index') }}" class="btn btn-outline btn-xs">Reset Filter</a>
+                                    @endif
+                                </div>
+                            </td>
+                        </tr>
+                    @endforelse
+                </tbody>
+            </table>
+        </div>
 
-                    <tbody class="divide-y divide-[#EDF1EE]">
-                        @forelse ($penerimaan as $index => $item)
-                            <tr class="hover:bg-[#FAFCFA]">
-                                <td class="px-4 py-3">
-                                    {{ $penerimaan->firstItem() + $index }}
-                                </td>
-
-                                <td class="px-4 py-3 font-semibold text-[#176B43]">
-                                    {{ $item->no_penerimaan }}
-                                </td>
-
-                                <td class="px-4 py-3">
-                                    {{ $item->no_faktur }}
-                                </td>
-
-                                <td class="px-4 py-3 whitespace-nowrap">
-                                    {{ $item->tanggal?->format('d/m/Y') }}
-                                </td>
-
-                                <td class="px-4 py-3">
-                                    {{ $item->supplier?->nama_supplier ?? '-' }}
-                                </td>
-
-                                <td class="px-4 py-3">
-                                    {{ $item->jenis_sumber }}
-                                </td>
-
-                                <td class="px-4 py-3 text-right font-semibold whitespace-nowrap">
-                                    Rp {{ number_format((float) $item->total_penerimaan, 0, ',', '.') }}
-                                </td>
-
-                                <td class="px-4 py-3">
-                                    {{ $item->user?->name ?? '-' }}
-                                </td>
-
-                                <td class="px-4 py-3 text-center">
-                                    <a href="{{ route('penerimaan.show', $item->id_penerimaan) }}"
-                                       class="font-semibold text-[#176B43] hover:underline">
-                                        Detail
-                                    </a>
-                                </td>
-                            </tr>
-                        @empty
-                            <tr>
-                                <td colspan="9"
-                                    class="px-4 py-12 text-center text-[#849188]">
-                                    Belum ada data penerimaan barang.
-                                </td>
-                            </tr>
-                        @endforelse
-                    </tbody>
-                </table>
-            </div>
-
-            <div class="border-t border-[#E8EEE9] px-4 py-3">
+        @if ($penerimaan->hasPages())
+            <div class="px-5 py-3 border-t" style="border-color: var(--color-border);">
                 {{ $penerimaan->links() }}
             </div>
-        </div>
+        @endif
     </div>
 @endsection

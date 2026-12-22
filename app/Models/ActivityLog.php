@@ -9,22 +9,37 @@ use LogicException;
 
 class ActivityLog extends Model
 {
-    public const AKTIVITAS_PENYESUAIAN_STOK = 'Penyesuaian Stok';
+    public const AKTIVITAS_HARGA_JUAL = 'Harga Jual';
 
     public const AKTIVITAS_HARGA_BELI = 'Harga Beli';
 
-    public const AKTIVITAS_HARGA_JUAL = 'Harga Jual';
+    public const AKTIVITAS_PENYESUAIAN_STOK = 'Penyesuaian Stok';
 
     public const AKTIVITAS_PEMBATALAN_RETUR = 'Pembatalan/Retur';
+
+    public const AKTIVITAS_KOREKSI_BARANG_MASUK = 'Koreksi Barang Masuk';
+
+    public const AKTIVITAS_PELUNASAN_FAKTUR = 'Pelunasan Faktur';
+
+    public const AKTIVITAS_PELUNASAN_KONSINYASI = 'Pelunasan Konsinyasi';
+
+    public const AKTIVITAS_RETUR_SUPPLIER = 'Retur Supplier';
+
+    public const AKTIVITAS_PENGELUARAN = 'Pengeluaran';
 
     public const AKTIVITAS_LAINNYA = 'Lainnya';
 
     /** @var list<string> */
     public const ALLOWED_AKTIVITAS = [
-        self::AKTIVITAS_PENYESUAIAN_STOK,
-        self::AKTIVITAS_HARGA_BELI,
         self::AKTIVITAS_HARGA_JUAL,
+        self::AKTIVITAS_HARGA_BELI,
+        self::AKTIVITAS_PENYESUAIAN_STOK,
         self::AKTIVITAS_PEMBATALAN_RETUR,
+        self::AKTIVITAS_KOREKSI_BARANG_MASUK,
+        self::AKTIVITAS_PELUNASAN_FAKTUR,
+        self::AKTIVITAS_PELUNASAN_KONSINYASI,
+        self::AKTIVITAS_RETUR_SUPPLIER,
+        self::AKTIVITAS_PENGELUARAN,
         self::AKTIVITAS_LAINNYA,
     ];
 
@@ -158,8 +173,9 @@ class ActivityLog extends Model
     {
         return match ($this->aktivitas) {
             self::AKTIVITAS_HARGA_BELI, self::AKTIVITAS_HARGA_JUAL => 'info',
-            self::AKTIVITAS_PEMBATALAN_RETUR => 'danger',
-            self::AKTIVITAS_PENYESUAIAN_STOK => 'warning',
+            self::AKTIVITAS_PEMBATALAN_RETUR, self::AKTIVITAS_RETUR_SUPPLIER => 'danger',
+            self::AKTIVITAS_PELUNASAN_FAKTUR, self::AKTIVITAS_PELUNASAN_KONSINYASI => 'success',
+            self::AKTIVITAS_PENYESUAIAN_STOK, self::AKTIVITAS_KOREKSI_BARANG_MASUK, self::AKTIVITAS_PENGELUARAN => 'warning',
             default => 'secondary',
         };
     }

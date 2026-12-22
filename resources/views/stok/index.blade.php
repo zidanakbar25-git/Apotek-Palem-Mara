@@ -18,22 +18,24 @@
         </x-alert>
     @endif
 
-    <div class="tab-bar" role="tablist" aria-label="Navigasi Stok Batch dan Kartu Stok">
+    <div class="sub-tabs" role="tablist" aria-label="Navigasi Stok Batch dan Kartu Stok">
         <a
             href="{{ route('stok.index', ['tab' => 'batch']) }}"
-            class="tab-btn {{ $activeTab === 'batch' ? 'active' : '' }}"
+            class="sub-tab {{ $activeTab === 'batch' ? 'active' : '' }}"
             role="tab"
             aria-selected="{{ $activeTab === 'batch' ? 'true' : 'false' }}"
         >
-            Stok per Batch &amp; Kedaluwarsa
+            <x-icon name="layers" :size="15" />
+            <span>Stok per Batch &amp; Kedaluwarsa</span>
         </a>
         <a
             href="{{ route('stok.index', ['tab' => 'kartu', 'barang' => $selectedBarang?->id_barang]) }}"
-            class="tab-btn {{ $activeTab === 'kartu' ? 'active' : '' }}"
+            class="sub-tab {{ $activeTab === 'kartu' ? 'active' : '' }}"
             role="tab"
             aria-selected="{{ $activeTab === 'kartu' ? 'true' : 'false' }}"
         >
-            Kartu Stok
+            <x-icon name="clipboard" :size="15" />
+            <span>Kartu Stok</span>
         </a>
     </div>
 

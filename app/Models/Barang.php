@@ -98,6 +98,117 @@ class Barang extends Model
         return 'Tersedia';
     }
 
+    /**
+     * Total stok pada batch kedaluwarsa atau dikarantina.
+     */
+    public function expiredStock(): int
+    {
+        if ($this->relationLoaded('batchBarang')) {
+            return (int) $this->batchBarang
+                ->filter(fn (BatchBarang $batch): bool => $batch->stok > 0 && ($batch->status_karantina || $batch->isExpired()))
+                ->sum('stok');
+        }
+
+        return (int) $this->batchBarang()->expiredWithStock()->sum('stok');
+    }
+
+    /**
+     * Total stok pada batch yang mendekati kedaluwarsa (<= 90 hari) dan belum ED/karantina.
+     */
+    public function nearEdStock(): int
+    {
+        $nearEdLimit = Carbon::now('Asia/Jakarta')->addDays(90)->endOfDay();
+
+        if ($this->relationLoaded('batchBarang')) {
+            return (int) $this->batchBarang
+                ->filter(function (BatchBarang $batch) use ($nearEdLimit): bool {
+                    if ($batch->stok <= 0 || $batch->status_karantina || $batch->isExpired()) {
+                        return false;
+                    }
+
+                    return $batch->tanggal_kadaluarsa !== null
+                        && $batch->tanggal_kadaluarsa->copy()->endOfMonth()->lte($nearEdLimit);
+                })
+                ->sum('stok');
+        }
+
+        return (int) $this->batchBarang()
+            ->active()
+            ->whereDate('tanggal_kadaluarsa', '<=', $nearEdLimit->toDateString())
+            ->sum('stok');
+    }
+
+    /**
+     * Label & varian badge ketersediaan sesuai tampilan v3 (Tersedia, Terbatas, Habis).
+     *
+     * @return array{label: string, variant: string}
+     */
+    public function availabilityMeta(): array
+    {
+        $valid = $this->activeStock();
+
+        if ($valid <= 0) {
+            return ['label' => 'Habis', 'variant' => 'danger'];
+        }
+
+        if ($valid <= $this->stok_minimum) {
+            return ['label' => 'Terbatas', 'variant' => 'warning'];
+        }
+
+        return ['label' => 'Tersedia', 'variant' => 'success'];
+    }
+
+    /**
+     * Nama ikon SVG placeholder berdasarkan bentuk sediaan & jenis barang (v3).
+     */
+    public function placeholderIconName(): string
+    {
+        $form = mb_strtolower((string) $this->bentuk_sediaan);
+
+        if (
+            str_contains($form, 'sirup')
+            || str_contains($form, 'cair')
+            || str_contains($form, 'salep')
+            || str_contains($form, 'krim')
+            || str_contains($form, 'gel')
+        ) {
+            return 'bottle';
+        }
+
+        if (str_contains($form, 'alat') || $this->jenis_barang === 'Alat Kesehatan') {
+            return 'device';
+        }
+
+        return 'pill';
+    }
+
+    /**
+     * URL publik foto obat yang siap dipakai pada atribut src gambar.
+     */
+    public function resolvedFotoUrl(): ?string
+    {
+        $raw = trim((string) ($this->foto_url ?? ''));
+        if ($raw === '') {
+            return null;
+        }
+
+        if (
+            str_starts_with($raw, 'http://')
+            || str_starts_with($raw, 'https://')
+            || str_starts_with($raw, 'data:')
+            || str_starts_with($raw, '/')
+        ) {
+            return $raw;
+        }
+
+        $filename = basename($raw);
+        if ($filename === '' || $filename === '.' || $filename === '..') {
+            return null;
+        }
+
+        return route('barang.foto.serve', ['filename' => $filename]);
+    }
+
     public function kategori(): BelongsTo
     {
         return $this->belongsTo(Kategori::class, 'id_kategori', 'id_kategori');

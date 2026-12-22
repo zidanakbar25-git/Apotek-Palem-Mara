@@ -1,197 +1,155 @@
 @extends('layouts.app')
 
-@section('title', 'Detail Penerimaan')
-@section('page_title', 'Detail Penerimaan')
-@section('page_subtitle', 'Informasi transaksi dan rincian barang masuk.')
+@section('title', 'Detail Penerimaan '.$penerimaan->no_penerimaan)
+@section('page_title', $pageTitle ?? 'Detail Penerimaan')
+@section('page_subtitle', $pageSubtitle ?? 'Informasi transaksi dan rincian barang masuk.')
 
 @section('content')
-    <div class="space-y-5">
+    @php
+        $sumberVariant = match ($penerimaan->jenis_sumber) {
+            'Faktur Kredit' => 'info',
+            'COD' => 'success',
+            'Konsinyasi' => 'warning',
+            default => 'muted',
+        };
+    @endphp
 
-        <div class="flex flex-wrap items-center justify-between gap-3">
+    <div class="flex flex-wrap items-center justify-between gap-2.5">
+        <a href="{{ route('penerimaan.index') }}" class="btn btn-outline btn-sm">
+            <x-icon name="back" :size="14" />
+            <span>Kembali ke Riwayat Barang Masuk</span>
+        </a>
+
+        <x-badge :variant="$sumberVariant">{{ $penerimaan->jenis_sumber }}</x-badge>
+    </div>
+
+    {{-- Informasi Header --}}
+    <div class="card">
+        <div class="panel-header">
             <div>
-                <h2 class="text-lg font-bold text-[#173D2D]">
-                    {{ $penerimaan->no_penerimaan }}
-                </h2>
-                <p class="text-sm text-[#718078]">
-                    Faktur: {{ $penerimaan->no_faktur }}
-                </p>
+                <div class="panel-title">Informasi Penerimaan: <span class="mono">{{ $penerimaan->no_penerimaan }}</span></div>
+                <div class="panel-sub">No. Faktur: <strong class="mono">{{ $penerimaan->no_faktur }}</strong></div>
             </div>
-
-            <a href="{{ route('penerimaan.index') }}"
-               class="btn btn-secondary">
-                Kembali
-            </a>
         </div>
 
-        {{-- Informasi header --}}
-        <div class="rounded-xl border border-[#E2EAE5] bg-white p-5">
-            <h3 class="mb-4 font-bold text-[#173D2D]">
-                Informasi Penerimaan
-            </h3>
-
-            <div class="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
+        <div class="panel-body">
+            <div class="grid-3 text-[0.84rem]">
                 <div>
-                    <p class="text-xs text-[#849188]">Nomor Penerimaan</p>
-                    <p class="font-semibold">{{ $penerimaan->no_penerimaan }}</p>
+                    <div class="text-[0.74rem] text-pharmacy-muted">Nomor Penerimaan</div>
+                    <strong class="mono">{{ $penerimaan->no_penerimaan }}</strong>
                 </div>
-
                 <div>
-                    <p class="text-xs text-[#849188]">Nomor Faktur</p>
-                    <p class="font-semibold">{{ $penerimaan->no_faktur }}</p>
+                    <div class="text-[0.74rem] text-pharmacy-muted">Nomor Faktur</div>
+                    <strong class="mono">{{ $penerimaan->no_faktur }}</strong>
                 </div>
-
                 <div>
-                    <p class="text-xs text-[#849188]">Tanggal Penerimaan</p>
-                    <p class="font-semibold">
-                        {{ $penerimaan->tanggal?->format('d/m/Y') }}
-                    </p>
+                    <div class="text-[0.74rem] text-pharmacy-muted">Tanggal Penerimaan</div>
+                    <strong>{{ $penerimaan->tanggal?->format('d/m/Y') }}</strong>
                 </div>
-
                 <div>
-                    <p class="text-xs text-[#849188]">Supplier</p>
-                    <p class="font-semibold">
-                        {{ $penerimaan->supplier?->nama_supplier ?? '-' }}
-                    </p>
+                    <div class="text-[0.74rem] text-pharmacy-muted">Supplier</div>
+                    <strong>{{ $penerimaan->supplier?->nama_supplier ?? '-' }}</strong>
                 </div>
-
                 <div>
-                    <p class="text-xs text-[#849188]">Jenis Sumber</p>
-                    <p class="font-semibold">{{ $penerimaan->jenis_sumber }}</p>
+                    <div class="text-[0.74rem] text-pharmacy-muted">Jenis Sumber</div>
+                    <strong>{{ $penerimaan->jenis_sumber }}</strong>
                 </div>
-
                 <div>
-                    <p class="text-xs text-[#849188]">Petugas</p>
-                    <p class="font-semibold">
-                        {{ $penerimaan->user?->name ?? '-' }}
-                    </p>
+                    <div class="text-[0.74rem] text-pharmacy-muted">Petugas</div>
+                    <strong>{{ $penerimaan->user?->name ?? '-' }}</strong>
                 </div>
 
                 @if ($penerimaan->jenis_sumber === 'Faktur Kredit')
                     <div>
-                        <p class="text-xs text-[#849188]">Tenor</p>
-                        <p class="font-semibold">{{ $penerimaan->tenor }} hari</p>
+                        <div class="text-[0.74rem] text-pharmacy-muted">Tenor</div>
+                        <strong class="mono">{{ $penerimaan->tenor }} hari</strong>
                     </div>
-
                     <div>
-                        <p class="text-xs text-[#849188]">Jatuh Tempo</p>
-                        <p class="font-semibold">
-                            {{ $penerimaan->tanggal_jatuh_tempo?->format('d/m/Y') ?? '-' }}
-                        </p>
+                        <div class="text-[0.74rem] text-pharmacy-muted">Jatuh Tempo</div>
+                        <strong>{{ $penerimaan->tanggal_jatuh_tempo?->format('d/m/Y') ?? '-' }}</strong>
                     </div>
-
                     <div>
-                        <p class="text-xs text-[#849188]">Tanggal Lunas</p>
-                        <p class="font-semibold">
-                            {{ $penerimaan->tanggal_lunas?->format('d/m/Y') ?? 'Belum lunas' }}
-                        </p>
+                        <div class="text-[0.74rem] text-pharmacy-muted">Tanggal Lunas</div>
+                        <strong>{{ $penerimaan->tanggal_lunas?->format('d/m/Y') ?? 'Belum lunas' }}</strong>
                     </div>
                 @endif
             </div>
         </div>
+    </div>
 
-        {{-- Detail barang --}}
-        <div class="overflow-hidden rounded-xl border border-[#E2EAE5] bg-white">
-            <div class="border-b border-[#E8EEE9] p-5">
-                <h3 class="font-bold text-[#173D2D]">
-                    Rincian Barang Diterima
-                </h3>
+    {{-- Detail Barang --}}
+    <div class="card">
+        <div class="panel-header">
+            <div>
+                <div class="panel-title">Rincian Barang Diterima</div>
+                <div class="panel-sub">Batch, tanggal kedaluwarsa, diskon, PPN, dan harga beli per satuan jual.</div>
             </div>
+        </div>
 
-            <div class="overflow-x-auto">
-                <table class="w-full text-sm">
-                    <thead class="bg-[#F3F7F4] text-left text-[#53665B]">
+        <div class="table-wrap">
+            <table class="table-apm">
+                <thead>
+                    <tr>
+                        <th>Barang</th>
+                        <th>Batch</th>
+                        <th>Kedaluwarsa</th>
+                        <th class="text-right">Jumlah</th>
+                        <th class="text-right">Harga Kemasan</th>
+                        <th class="text-right">Harga / Satuan</th>
+                        <th class="text-right">Subtotal</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach ($penerimaan->detailPenerimaan as $detail)
                         <tr>
-                            <th class="px-4 py-3">Barang</th>
-                            <th class="px-4 py-3">Batch</th>
-                            <th class="px-4 py-3">Kedaluwarsa</th>
-                            <th class="px-4 py-3 text-right">Jumlah</th>
-                            <th class="px-4 py-3 text-right">Harga Kemasan</th>
-                            <th class="px-4 py-3 text-right">Harga/Satuan</th>
-                            <th class="px-4 py-3 text-right">Subtotal</th>
-                        </tr>
-                    </thead>
-
-                    <tbody class="divide-y divide-[#EDF1EE]">
-                        @foreach ($penerimaan->detailPenerimaan as $detail)
-                            <tr>
-                                <td class="px-4 py-3">
-                                    <p class="font-semibold">
-                                        {{ $detail->barang?->nama_barang ?? '-' }}
-                                    </p>
-                                    <p class="text-xs text-[#849188]">
-                                        {{ $detail->barang?->kode_barang ?? '-' }}
-                                    </p>
-                                </td>
-
-                                <td class="px-4 py-3">
-                                    {{ $detail->batchBarang?->nomor_batch ?? '-' }}
-                                </td>
-
-                                <td class="px-4 py-3 whitespace-nowrap">
-                                    {{ $detail->batchBarang?->tanggal_kadaluarsa?->format('d/m/Y') ?? '-' }}
-                                </td>
-
-                                <td class="px-4 py-3 text-right">
-                                    {{ number_format($detail->jumlah_kemasan, 0, ',', '.') }}
-                                    {{ $detail->barang?->satuanBeli?->nama_satuan ?? '' }}
-                                </td>
-
-                                <td class="px-4 py-3 text-right whitespace-nowrap">
-                                    Rp {{ number_format((float) $detail->harga_kemasan, 0, ',', '.') }}
-                                </td>
-
-                                <td class="px-4 py-3 text-right whitespace-nowrap">
-                                    Rp {{ number_format((float) $detail->harga_beli_satuan, 0, ',', '.') }}
-                                </td>
-
-                                <td class="px-4 py-3 text-right font-semibold whitespace-nowrap">
-                                    Rp {{ number_format((float) $detail->subtotal, 0, ',', '.') }}
-                                </td>
-                            </tr>
-
-                            <tr class="bg-[#FAFCFA]">
-                                <td colspan="7" class="px-4 py-2 text-xs text-[#718078]">
-                                    Diskon I: {{ $detail->diskon_1 }}%
-                                    &nbsp; | &nbsp;
-                                    Diskon II: {{ $detail->diskon_2 }}%
-                                    &nbsp; | &nbsp;
-                                    PPN: {{ $detail->ppn }}%
-                                    &nbsp; | &nbsp;
-                                    Satuan jual:
-                                    {{ $detail->barang?->satuanJual?->nama_satuan ?? '-' }}
-                                </td>
-                            </tr>
-                        @endforeach
-                    </tbody>
-
-                    <tfoot class="bg-[#F3F7F4]">
-                        <tr>
-                            <td colspan="6" class="px-4 py-4 text-right font-bold">
-                                Total Penerimaan
+                            <td>
+                                <div class="font-bold text-pharmacy-text">{{ $detail->barang?->nama_barang ?? '-' }}</div>
+                                <div class="text-[0.72rem] text-pharmacy-muted mono">
+                                    {{ $detail->barang?->kode_barang ?? '-' }}
+                                    &bull; Disc: {{ $detail->diskon_1 }}% + {{ $detail->diskon_2 }}%
+                                    &bull; PPN: {{ $detail->ppn }}%
+                                </div>
                             </td>
-                            <td class="px-4 py-4 text-right font-bold text-[#176B43] whitespace-nowrap">
-                                Rp {{ number_format((float) $penerimaan->total_penerimaan, 0, ',', '.') }}
+                            <td class="mono"><strong>{{ $detail->batchBarang?->nomor_batch ?? '-' }}</strong></td>
+                            <td class="whitespace-nowrap">{{ $detail->batchBarang?->tanggal_kadaluarsa?->format('d/m/Y') ?? '-' }}</td>
+                            <td class="text-right mono">
+                                {{ number_format($detail->jumlah_kemasan, 0, ',', '.') }}
+                                {{ $detail->barang?->satuanBeli?->nama_satuan ?? '' }}
+                            </td>
+                            <td class="text-right mono whitespace-nowrap">
+                                Rp {{ number_format((float) $detail->harga_kemasan, 0, ',', '.') }}
+                            </td>
+                            <td class="text-right mono whitespace-nowrap">
+                                <strong>Rp {{ number_format((float) $detail->harga_beli_satuan, 0, ',', '.') }}</strong>
+                                <div class="text-[0.7rem] text-pharmacy-muted">/ {{ $detail->barang?->satuanJual?->nama_satuan ?? 'satuan' }}</div>
+                            </td>
+                            <td class="text-right mono whitespace-nowrap">
+                                <strong>Rp {{ number_format((float) $detail->subtotal, 0, ',', '.') }}</strong>
                             </td>
                         </tr>
-                        <tr>
-                            <td colspan="6" class="px-4 py-2 text-right">
-                                Total Retur
-                            </td>
-                            <td class="px-4 py-2 text-right whitespace-nowrap">
-                                Rp {{ number_format((float) $penerimaan->total_retur, 0, ',', '.') }}
-                            </td>
-                        </tr>
-                        <tr>
-                            <td colspan="6" class="px-4 py-3 text-right font-bold">
-                                Total Bersih
-                            </td>
-                            <td class="px-4 py-3 text-right font-bold whitespace-nowrap">
-                                Rp {{ number_format((float) $penerimaan->total_penerimaan - (float) $penerimaan->total_retur, 0, ',', '.') }}
-                            </td>
-                        </tr>
-                    </tfoot>
-                </table>
-            </div>
+                    @endforeach
+                </tbody>
+                <tfoot>
+                    <tr style="background: var(--color-bg);">
+                        <td colspan="6" class="text-right font-bold">Total Penerimaan</td>
+                        <td class="text-right mono font-extrabold whitespace-nowrap" style="color: var(--color-primary-ink);">
+                            Rp {{ number_format((float) $penerimaan->total_penerimaan, 0, ',', '.') }}
+                        </td>
+                    </tr>
+                    <tr style="background: var(--color-bg);">
+                        <td colspan="6" class="text-right text-pharmacy-muted">Total Retur</td>
+                        <td class="text-right mono whitespace-nowrap">
+                            Rp {{ number_format((float) $penerimaan->total_retur, 0, ',', '.') }}
+                        </td>
+                    </tr>
+                    <tr style="background: var(--color-tint);">
+                        <td colspan="6" class="text-right font-extrabold" style="color: var(--color-primary-ink);">Total Bersih</td>
+                        <td class="text-right mono font-extrabold whitespace-nowrap" style="color: var(--color-primary-ink);">
+                            Rp {{ number_format((float) $penerimaan->total_penerimaan - (float) $penerimaan->total_retur, 0, ',', '.') }}
+                        </td>
+                    </tr>
+                </tfoot>
+            </table>
         </div>
     </div>
 @endsection

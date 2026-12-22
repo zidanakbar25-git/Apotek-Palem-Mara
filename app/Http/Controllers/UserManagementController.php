@@ -94,7 +94,6 @@ class UserManagementController extends Controller
 
         $user->update([
             'nama_lengkap' => trim($validated['nama_lengkap']),
-            'username' => trim($validated['username']),
             'email' => isset($validated['email']) && trim((string) $validated['email']) !== ''
                 ? trim((string) $validated['email'])
                 : null,

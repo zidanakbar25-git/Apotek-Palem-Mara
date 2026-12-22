@@ -1,358 +1,320 @@
-
 @extends('layouts.app')
 
 @section('title', 'Penerimaan Barang Baru')
-@section('page_title', 'Penerimaan Barang')
-@section('page_subtitle', 'Catat barang masuk dari supplier dan rincian batch.')
+@section('page_title', 'Barang Masuk & Faktur')
+@section('page_subtitle', 'Catat barang masuk dari supplier beserta nomor batch, kedaluwarsa, dan harga beli.')
 
 @section('content')
-<div class="space-y-5">
+    <div class="flex items-center justify-between gap-2">
+        <a href="{{ route('penerimaan.index') }}" class="btn btn-outline btn-sm">
+            <x-icon name="back" :size="14" />
+            <span>Kembali ke Riwayat Barang Masuk</span>
+        </a>
+    </div>
 
-    <form method="POST" action="{{ route('penerimaan.store') }}" id="formPenerimaan">
+    <form method="POST" action="{{ route('penerimaan.store') }}" id="formPenerimaan" class="flex flex-col gap-4">
         @csrf
 
         @if ($errors->any())
-            <div class="rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-700">
-                <p class="font-bold mb-2">Periksa kembali data berikut:</p>
-                <ul class="list-disc pl-5">
-                    @foreach ($errors->all() as $error)
-                        <li>{{ $error }}</li>
-                    @endforeach
-                </ul>
-            </div>
+            <x-alert variant="danger" icon="alert">
+                <div>
+                    <strong>Periksa kembali data berikut:</strong>
+                    <ul class="mt-1 list-disc pl-5 text-[0.8rem]">
+                        @foreach ($errors->all() as $error)
+                            <li>{{ $error }}</li>
+                        @endforeach
+                    </ul>
+                </div>
+            </x-alert>
         @endif
 
-        {{-- HEADER --}}
-        <div class="rounded-xl border border-[#E2EAE5] bg-white p-5 space-y-4">
-            <div>
-                <h3 class="font-bold text-[#173D2D]">Informasi Penerimaan</h3>
-                <p class="text-sm text-[#718078]">
-                    Masukkan identitas transaksi dan supplier.
-                </p>
+        {{-- INFORMASI HEADER --}}
+        <div class="card">
+            <div class="panel-header">
+                <div>
+                    <div class="panel-title">Informasi Penerimaan</div>
+                    <div class="panel-sub">Masukkan identitas transaksi, nomor faktur, supplier, dan jenis sumber barang masuk.</div>
+                </div>
             </div>
 
-            <div class="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
-
-                <div>
-                    <label class="mb-1 block text-sm font-semibold">
-                        Nomor Penerimaan *
-                    </label>
-                    <input name="no_penerimaan"
-                           value="{{ old('no_penerimaan') }}"
-                           maxlength="30"
-                           required
-                           class="form-input w-full"
-                           placeholder="Contoh: PB-2026-001">
-                </div>
-
-                <div>
-                    <label class="mb-1 block text-sm font-semibold">
-                        Nomor Faktur *
-                    </label>
-                    <input name="no_faktur"
-                           value="{{ old('no_faktur') }}"
-                           maxlength="50"
-                           required
-                           class="form-input w-full">
-                </div>
-
-                <div>
-                    <label class="mb-1 block text-sm font-semibold">
-                        Tanggal Penerimaan *
-                    </label>
-                    <input type="date"
-                           name="tanggal"
-                           value="{{ old('tanggal', now()->format('Y-m-d')) }}"
-                           required
-                           class="form-input w-full">
-                </div>
-
-                <div>
-                    <label class="mb-1 block text-sm font-semibold">
-                        Supplier *
-                    </label>
-                    <select name="id_supplier"
+            <div class="panel-body flex flex-col gap-3.5">
+                <div class="grid-3">
+                    <div class="form-group">
+                        <label for="noPenerimaan">Nomor Penerimaan *</label>
+                        <input
+                            id="noPenerimaan"
+                            name="no_penerimaan"
+                            value="{{ old('no_penerimaan') }}"
+                            maxlength="30"
                             required
-                            class="form-select w-full">
-                        <option value="">Pilih supplier</option>
-                        @foreach ($supplier as $item)
-                            <option value="{{ $item->id_supplier }}"
-                                @selected(old('id_supplier') == $item->id_supplier)>
-                                {{ $item->nama_supplier }}
-                            </option>
-                        @endforeach
-                    </select>
-                </div>
+                            class="input-field mono"
+                            placeholder="Contoh: PB-2026-001"
+                        />
+                    </div>
 
-                <div>
-                    <label class="mb-1 block text-sm font-semibold">
-                        Jenis Sumber *
-                    </label>
-                    <select name="jenis_sumber"
-                            id="jenisSumber"
+                    <div class="form-group">
+                        <label for="noFaktur">Nomor Faktur *</label>
+                        <input
+                            id="noFaktur"
+                            name="no_faktur"
+                            value="{{ old('no_faktur') }}"
+                            maxlength="50"
                             required
-                            class="form-select w-full">
-                        @foreach (['Faktur Kredit', 'COD', 'Konsinyasi'] as $jenis)
-                            <option value="{{ $jenis }}"
-                                @selected(old('jenis_sumber', 'Faktur Kredit') === $jenis)>
-                                {{ $jenis }}
-                            </option>
-                        @endforeach
-                    </select>
+                            class="input-field mono"
+                            placeholder="Masukkan nomor faktur / referensi"
+                        />
+                    </div>
+
+                    <div class="form-group">
+                        <label for="tglPenerimaan">Tanggal Penerimaan *</label>
+                        <input
+                            id="tglPenerimaan"
+                            type="date"
+                            name="tanggal"
+                            value="{{ old('tanggal', now()->format('Y-m-d')) }}"
+                            required
+                            class="input-field"
+                        />
+                    </div>
                 </div>
 
-                <div id="tenorContainer">
-                    <label class="mb-1 block text-sm font-semibold">
-                        Tenor (Hari) *
-                    </label>
-                    <input type="number"
-                           name="tenor"
-                           id="tenor"
-                           min="0"
-                           value="{{ old('tenor', 30) }}"
-                           class="form-input w-full">
-                </div>
+                <div class="grid-3">
+                    <div class="form-group">
+                        <label for="idSupplier">Supplier *</label>
+                        <select id="idSupplier" name="id_supplier" required class="select-field">
+                            <option value="">Pilih supplier</option>
+                            @foreach ($supplier as $item)
+                                <option value="{{ $item->id_supplier }}" @selected((string) old('id_supplier') === (string) $item->id_supplier)>
+                                    {{ $item->nama_supplier }} ({{ $item->jenis_supplier }})
+                                </option>
+                            @endforeach
+                        </select>
+                    </div>
 
+                    <div class="form-group">
+                        <label for="jenisSumber">Jenis Sumber *</label>
+                        <select name="jenis_sumber" id="jenisSumber" required class="select-field">
+                            @foreach (['Faktur Kredit', 'COD', 'Konsinyasi'] as $jenis)
+                                <option value="{{ $jenis }}" @selected(old('jenis_sumber', 'Faktur Kredit') === $jenis)>
+                                    {{ $jenis }}
+                                </option>
+                            @endforeach
+                        </select>
+                    </div>
+
+                    <div class="form-group" id="tenorContainer">
+                        <label for="tenor">Tenor Kredit (Hari) *</label>
+                        <input
+                            type="number"
+                            name="tenor"
+                            id="tenor"
+                            min="0"
+                            value="{{ old('tenor', 30) }}"
+                            class="input-field mono"
+                        />
+                        <span class="form-hint">Jatuh tempo dihitung otomatis dari tanggal penerimaan + tenor.</span>
+                    </div>
+                </div>
             </div>
-
-            <p class="text-xs text-[#849188]">
-                Tanggal jatuh tempo dihitung otomatis oleh backend berdasarkan
-                tanggal penerimaan dan tenor.
-            </p>
         </div>
 
-        {{-- ITEM --}}
-        <div class="rounded-xl border border-[#E2EAE5] bg-white p-5 space-y-4">
-
-            <div class="flex flex-wrap items-center justify-between gap-3">
+        {{-- RINCIAN ITEM --}}
+        <div class="card">
+            <div class="panel-header">
                 <div>
-                    <h3 class="font-bold text-[#173D2D]">Rincian Barang Masuk</h3>
-                    <p class="text-sm text-[#718078]">
-                        Tambahkan barang beserta batch dan kedaluwarsanya.
-                    </p>
+                    <div class="panel-title">Rincian Barang Masuk</div>
+                    <div class="panel-sub">Tambahkan barang beserta nomor batch, tanggal kedaluwarsa, jumlah kemasan, dan harga.</div>
                 </div>
 
-                <button type="button"
-                        id="tambahItem"
-                        class="btn btn-primary">
-                    + Tambah Barang
+                <button type="button" id="tambahItem" class="btn btn-tint btn-sm">
+                    + Tambah Baris Item
                 </button>
             </div>
 
-            <div id="daftarItem" class="space-y-4"></div>
+            <div class="panel-body flex flex-col gap-3.5">
+                <div id="daftarItem" class="flex flex-col gap-3.5"></div>
 
-            <template id="templateItem">
-                <div class="item-penerimaan rounded-xl border border-[#E2EAE5] p-4 space-y-4">
+                <template id="templateItem">
+                    <div
+                        class="item-penerimaan rounded-xl border p-4 flex flex-col gap-3.5"
+                        style="border-color: var(--color-border); background: var(--color-surface);"
+                    >
+                        <div class="flex items-center justify-between gap-2 pb-2 border-b" style="border-color: var(--color-border);">
+                            <h4 class="font-extrabold text-[0.9rem]" style="color: var(--color-primary-ink);">
+                                Item Barang #<span class="nomorItem"></span>
+                            </h4>
 
-                    <div class="flex items-center justify-between">
-                        <h4 class="font-bold text-[#176B43]">
-                            Barang <span class="nomorItem"></span>
-                        </h4>
+                            <button type="button" class="hapusItem btn btn-outline btn-xs" style="color: var(--color-danger);">
+                                <x-icon name="x" :size="13" />
+                                <span>Hapus</span>
+                            </button>
+                        </div>
 
-                        <button type="button"
-                                class="hapusItem text-sm font-semibold text-red-600">
-                            Hapus
-                        </button>
-                    </div>
-
-                    <div class="grid grid-cols-1 gap-3 md:grid-cols-2 lg:grid-cols-3">
-
-                        <div class="lg:col-span-2">
-                            <label class="mb-1 block text-sm font-semibold">
-                                Pilih Barang *
-                            </label>
-                            <select class="form-select w-full field-barang"
-                                    name="detail[INDEX][id_barang]"
-                                    required>
-                                <option value="">Pilih barang</option>
-                                @foreach ($barang as $b)
-                                    <option value="{{ $b->id_barang }}"
+                        <div class="grid-3">
+                            <div class="form-group" style="grid-column: span 2;">
+                                <label>Pilih Barang *</label>
+                                <select class="select-field field-barang" name="detail[INDEX][id_barang]" required>
+                                    <option value="">Pilih barang</option>
+                                    @foreach ($barang as $b)
+                                        <option
+                                            value="{{ $b->id_barang }}"
                                             data-isi="{{ $b->isi_per_kemasan }}"
                                             data-beli="{{ $b->satuanBeli?->nama_satuan }}"
                                             data-jual="{{ $b->satuanJual?->nama_satuan }}"
-                                            data-harga="{{ $b->harga_beli }}">
-                                        {{ $b->kode_barang }} - {{ $b->nama_barang }}
-                                    </option>
-                                @endforeach
-                            </select>
-                            <p class="mt-1 text-xs text-[#849188] infoBarang"></p>
-                        </div>
-
-                        <div>
-                            <label class="mb-1 block text-sm font-semibold">
-                                Nomor Batch *
-                            </label>
-                            <input name="detail[INDEX][nomor_batch]"
-                                   maxlength="50"
-                                   required
-                                   class="form-input w-full"
-                                   placeholder="Nomor batch">
-                        </div>
-
-                        <div>
-                            <label class="mb-1 block text-sm font-semibold">
-                                Tanggal Kedaluwarsa *
-                            </label>
-                            <input type="date"
-                                   name="detail[INDEX][tanggal_kadaluarsa]"
-                                   required
-                                   class="form-input w-full">
-                        </div>
-
-                        <div>
-                            <label class="mb-1 block text-sm font-semibold">
-                                Jumlah Kemasan *
-                            </label>
-                            <input type="number"
-                                   name="detail[INDEX][jumlah_kemasan]"
-                                   min="1"
-                                   value="1"
-                                   required
-                                   class="form-input w-full field-hitung">
-                        </div>
-
-                        <div>
-                            <label class="mb-1 block text-sm font-semibold">
-                                Harga per Kemasan *
-                            </label>
-                            <input type="number"
-                                   name="detail[INDEX][harga_kemasan]"
-                                   min="0"
-                                   step="0.01"
-                                   required
-                                   class="form-input w-full field-hitung"
-                                   placeholder="0">
-                        </div>
-
-                        <div>
-                            <label class="mb-1 block text-sm font-semibold">
-                                Diskon I (%)
-                            </label>
-                            <input type="number"
-                                   name="detail[INDEX][diskon_1]"
-                                   min="0"
-                                   max="100"
-                                   step="0.01"
-                                   value="0"
-                                   class="form-input w-full field-hitung">
-                        </div>
-
-                        <div>
-                            <label class="mb-1 block text-sm font-semibold">
-                                Diskon II (%)
-                            </label>
-                            <input type="number"
-                                   name="detail[INDEX][diskon_2]"
-                                   min="0"
-                                   max="100"
-                                   step="0.01"
-                                   value="0"
-                                   class="form-input w-full field-hitung">
-                        </div>
-
-                        <div>
-                            <label class="mb-1 block text-sm font-semibold">
-                                PPN (%)
-                            </label>
-                            <input type="number"
-                                   name="detail[INDEX][ppn]"
-                                   min="0"
-                                   max="100"
-                                   step="0.01"
-                                   value="11"
-                                   class="form-input w-full field-hitung">
-                        </div>
-                    </div>
-
-                    {{-- HASIL PERHITUNGAN --}}
-                    <div class="rounded-lg bg-[#F3F7F4] p-4">
-                        <p class="mb-3 text-sm font-bold text-[#173D2D]">
-                            Hasil Perhitungan
-                        </p>
-
-                        <div class="grid grid-cols-2 gap-3 md:grid-cols-4">
-                            <div>
-                                <p class="text-xs text-[#718078]">
-                                    Total Satuan Jual
-                                </p>
-                                <p class="font-bold hasil-jumlah">-</p>
+                                            data-harga="{{ $b->harga_beli }}"
+                                        >
+                                            {{ $b->kode_barang }} — {{ $b->nama_barang }}
+                                        </option>
+                                    @endforeach
+                                </select>
+                                <span class="form-hint infoBarang"></span>
                             </div>
 
-                            <div>
-                                <p class="text-xs text-[#718078]">
-                                    Total Setelah Diskon
-                                </p>
-                                <p class="font-bold hasil-diskon">-</p>
+                            <div class="form-group">
+                                <label>Nomor Batch *</label>
+                                <input
+                                    name="detail[INDEX][nomor_batch]"
+                                    maxlength="50"
+                                    required
+                                    class="input-field mono"
+                                    placeholder="Nomor batch"
+                                />
+                            </div>
+                        </div>
+
+                        <div class="grid-3">
+                            <div class="form-group">
+                                <label>Tanggal Kedaluwarsa *</label>
+                                <input
+                                    type="date"
+                                    name="detail[INDEX][tanggal_kadaluarsa]"
+                                    required
+                                    class="input-field"
+                                />
                             </div>
 
-                            <div>
-                                <p class="text-xs text-[#718078]">
-                                    Harga Beli/Satuan Jual
-                                </p>
-                                <p class="font-bold text-[#176B43] hasil-harga">-</p>
+                            <div class="form-group">
+                                <label>Jumlah Kemasan *</label>
+                                <input
+                                    type="number"
+                                    name="detail[INDEX][jumlah_kemasan]"
+                                    min="1"
+                                    value="1"
+                                    required
+                                    class="input-field mono field-hitung"
+                                />
                             </div>
 
-                            <div>
-                                <p class="text-xs text-[#718078]">
-                                    Subtotal
-                                </p>
-                                <p class="font-bold text-[#176B43] hasil-subtotal">-</p>
+                            <div class="form-group">
+                                <label>Harga per Kemasan (Rp) *</label>
+                                <input
+                                    type="number"
+                                    name="detail[INDEX][harga_kemasan]"
+                                    min="0"
+                                    step="0.01"
+                                    required
+                                    class="input-field mono field-hitung"
+                                    placeholder="0"
+                                />
+                            </div>
+                        </div>
+
+                        <div class="grid-3">
+                            <div class="form-group">
+                                <label>Diskon I (%)</label>
+                                <input
+                                    type="number"
+                                    name="detail[INDEX][diskon_1]"
+                                    min="0"
+                                    max="100"
+                                    step="0.01"
+                                    value="0"
+                                    class="input-field mono field-hitung"
+                                />
+                            </div>
+
+                            <div class="form-group">
+                                <label>Diskon II (%)</label>
+                                <input
+                                    type="number"
+                                    name="detail[INDEX][diskon_2]"
+                                    min="0"
+                                    max="100"
+                                    step="0.01"
+                                    value="0"
+                                    class="input-field mono field-hitung"
+                                />
+                            </div>
+
+                            <div class="form-group">
+                                <label>PPN (%)</label>
+                                <input
+                                    type="number"
+                                    name="detail[INDEX][ppn]"
+                                    min="0"
+                                    max="100"
+                                    step="0.01"
+                                    value="11"
+                                    class="input-field mono field-hitung"
+                                />
+                            </div>
+                        </div>
+
+                        <div
+                            class="rounded-lg border p-3.5"
+                            style="background: var(--color-bg); border-color: var(--color-border);"
+                        >
+                            <div class="text-[0.78rem] font-extrabold text-pharmacy-text mb-2">
+                                Hasil Perhitungan Item
+                            </div>
+                            <div class="grid-4">
+                                <div>
+                                    <div class="text-[0.72rem] text-pharmacy-muted">Total Satuan Jual</div>
+                                    <div class="font-bold mono hasil-jumlah">-</div>
+                                </div>
+                                <div>
+                                    <div class="text-[0.72rem] text-pharmacy-muted">Total Setelah Diskon</div>
+                                    <div class="font-bold mono hasil-diskon">-</div>
+                                </div>
+                                <div>
+                                    <div class="text-[0.72rem] text-pharmacy-muted">Harga Beli / Satuan Jual</div>
+                                    <div class="font-extrabold mono hasil-harga" style="color: var(--color-primary-ink);">-</div>
+                                </div>
+                                <div>
+                                    <div class="text-[0.72rem] text-pharmacy-muted">Subtotal</div>
+                                    <div class="font-extrabold mono hasil-subtotal" style="color: var(--color-primary-ink);">-</div>
+                                </div>
                             </div>
                         </div>
                     </div>
+                </template>
+            </div>
+        </div>
 
+        {{-- RINGKASAN & AKSI --}}
+        <div class="card">
+            <div class="panel-header">
+                <div>
+                    <div class="panel-title">Ringkasan Penerimaan</div>
+                    <div id="statusPreview" class="panel-sub">Perhitungan akan ditampilkan setelah preview berhasil.</div>
                 </div>
-            </template>
-        </div>
-
-        {{-- TOTAL --}}
-        <div class="rounded-xl border border-[#E2EAE5] bg-white p-5">
-            <h3 class="mb-3 font-bold text-[#173D2D]">
-                Ringkasan Penerimaan
-            </h3>
-
-            <div class="flex items-center justify-between border-b border-[#E8EEE9] py-3">
-                <span class="text-sm text-[#718078]">Jumlah jenis barang</span>
-                <strong id="jumlahJenis">0</strong>
+                <div class="text-right">
+                    <div class="text-[0.74rem] text-pharmacy-muted">
+                        Total Penerimaan (<strong id="jumlahJenis">0</strong> jenis barang)
+                    </div>
+                    <strong id="totalPenerimaan" class="mono text-[1.25rem]" style="color: var(--color-primary-ink);">
+                        Rp 0
+                    </strong>
+                </div>
             </div>
 
-            <div class="flex items-center justify-between py-4">
-                <span class="font-bold text-[#173D2D]">
-                    Total Penerimaan
-                </span>
-                <strong id="totalPenerimaan"
-                        class="text-xl text-[#176B43]">
-                    Rp 0
-                </strong>
+            <div class="panel-body flex flex-wrap justify-end gap-2">
+                <a href="{{ route('penerimaan.index') }}" class="btn btn-outline btn-sm">Batal</a>
+                <button type="button" id="btnPreview" class="btn btn-tint btn-sm">Hitung Ulang</button>
+                <button type="submit" id="btnSimpan" class="btn btn-primary btn-sm">Simpan Barang Masuk</button>
             </div>
-
-            <p id="statusPreview" class="text-xs text-[#718078]">
-                Perhitungan akan ditampilkan setelah preview berhasil.
-            </p>
         </div>
-
-        {{-- ACTION --}}
-        <div class="flex flex-wrap justify-end gap-3">
-            <a href="{{ route('penerimaan.index') }}"
-               class="btn btn-secondary">
-                Batal
-            </a>
-
-            <button type="button"
-                    id="btnPreview"
-                    class="btn btn-secondary">
-                Hitung Ulang
-            </button>
-
-            <button type="submit"
-                    id="btnSimpan"
-                    class="btn btn-primary">
-                Simpan Penerimaan
-            </button>
-        </div>
-
     </form>
-</div>
 @endsection
 
 @push('scripts')
@@ -551,24 +513,14 @@ document.addEventListener('DOMContentLoaded', () => {
             const items = daftar.querySelectorAll('.item-penerimaan');
 
             if (!items.length) {
-                alert('Tambahkan minimal satu barang.');
+                window.showToast?.('Tambahkan minimal satu barang.', 'error');
                 return;
-            }
-
-            for (const item of items) {
-                const tanggal = item.querySelector('[name$="[tanggal_kadaluarsa]"]');
-
-                if (tanggal.value && tanggal.value < document.querySelector('[name="tanggal"]').value) {
-                    if (!confirm('Tanggal kedaluwarsa sudah lewat dari tanggal penerimaan. Tetap lanjutkan?')) {
-                        return;
-                    }
-                }
             }
 
             await preview();
 
             if (!previewValid) {
-                alert('Preview belum berhasil. Periksa kembali data penerimaan.');
+                window.showToast?.('Preview belum berhasil. Periksa kembali data penerimaan.', 'error');
                 return;
             }
 

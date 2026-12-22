@@ -25,7 +25,7 @@ class UpdateUserRequest extends FormRequest
 
         return [
             'nama_lengkap' => ['required', 'string', 'max:150'],
-            'username' => ['required', 'string', 'max:50', 'alpha_dash', Rule::unique('user', 'username')->ignore($userId, 'id_user')],
+            'username' => ['sometimes', 'nullable', 'string', 'max:50'],
             'email' => ['nullable', 'email', 'max:150', Rule::unique('user', 'email')->ignore($userId, 'id_user')],
             'role' => ['required', Rule::in(Role::values())],
         ];

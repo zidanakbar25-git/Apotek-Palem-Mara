@@ -59,13 +59,7 @@ class AuditLogController extends Controller
             'pageTitle' => 'Riwayat Perubahan',
             'pageSubtitle' => 'Catatan kronologis perubahan harga, penyesuaian stok, dan koreksi transaksi.',
             'logs' => $logs,
-            'jenisOptions' => [
-                ActivityLog::AKTIVITAS_HARGA_JUAL,
-                ActivityLog::AKTIVITAS_HARGA_BELI,
-                ActivityLog::AKTIVITAS_PENYESUAIAN_STOK,
-                ActivityLog::AKTIVITAS_PEMBATALAN_RETUR,
-                ActivityLog::AKTIVITAS_LAINNYA,
-            ],
+            'jenisOptions' => ActivityLog::ALLOWED_AKTIVITAS,
             'filters' => [
                 'tanggal' => $tanggal,
                 'tanggal_dari' => $tanggalDari,
