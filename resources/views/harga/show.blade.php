@@ -16,13 +16,22 @@
     <div class="flex flex-col gap-4">
         {{-- Baris Navigasi & Switcher Obat --}}
         <div class="flex flex-wrap items-center justify-between gap-3">
-            <a
-                href="{{ route('barang.index') }}"
-                class="btn btn-outline btn-sm inline-flex items-center gap-1.5 rounded-lg border border-[#D8E4DD] bg-white px-3 py-1.5 text-[0.78rem] font-semibold text-[#162921] hover:bg-[#F6FAF7]"
-            >
-                <x-icon name="back" :size="14" />
-                Kembali ke Data Obat
-            </a>
+            <div class="flex flex-wrap items-center gap-2">
+                <a
+                    href="{{ route('barang.show', ['barang' => $barang, 'tab' => 'harga']) }}"
+                    class="btn btn-tint btn-sm inline-flex items-center gap-1.5"
+                >
+                    <x-icon name="pill" :size="14" />
+                    Buka Panel Update Harga di Detail Obat
+                </a>
+                <a
+                    href="{{ route('barang.index') }}"
+                    class="btn btn-outline btn-sm inline-flex items-center gap-1.5 rounded-lg border border-[#D8E4DD] bg-white px-3 py-1.5 text-[0.78rem] font-semibold text-[#162921] hover:bg-[#F6FAF7]"
+                >
+                    <x-icon name="back" :size="14" />
+                    Kembali ke Data Obat
+                </a>
+            </div>
 
             <div class="flex items-center gap-2">
                 <label for="hargaProductSwitcher" class="text-[0.78rem] font-bold text-[#5A7067]">

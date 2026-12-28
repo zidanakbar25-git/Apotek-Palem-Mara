@@ -291,8 +291,36 @@
                         <x-harga.riwayat :barang="$barang" />
                     </div>
                 @elseif ($activeDetailTab === 'harga')
-                    <div class="flex flex-col gap-4">
-                        <x-harga.kalkulator :barang="$barang" :prefill="$prefill" />
+                    <div class="flex flex-col gap-4" id="panelUpdateHarga">
+                        <div class="rounded-xl border" style="border-color: var(--color-border); background: var(--color-surface);">
+                            <div class="panel-header">
+                                <div>
+                                    <div class="panel-title">Update Harga</div>
+                                    <div class="panel-sub">
+                                        @if ($isKonsinyasi)
+                                            Mode Input Manual Konsinyasi — harga beli/setor dan harga jual diisi langsung tanpa rumus diskon, PPN, atau margin.
+                                        @else
+                                            Kalkulator Harga Beli (Diskon &amp; PPN) dan Penetapan Margin Kategori untuk {{ $barang->nama_barang }}.
+                                        @endif
+                                    </div>
+                                </div>
+                                <div class="flex flex-wrap items-center gap-3 text-[0.78rem]">
+                                    <div class="rounded-lg border px-3 py-1.5" style="background: var(--color-bg); border-color: var(--color-border);">
+                                        <span class="text-pharmacy-muted">Harga Beli Aktif:</span>
+                                        <strong class="mono ml-1 text-pharmacy-text">{{ $rp((float) $barang->harga_beli) }}</strong>
+                                    </div>
+                                    <div class="rounded-lg border px-3 py-1.5" style="background: var(--color-tint); border-color: rgba(15, 138, 67, 0.22);">
+                                        <span class="text-pharmacy-primary-ink">Harga Jual Aktif:</span>
+                                        <strong class="mono ml-1 text-pharmacy-primary-ink">{{ $rp((float) $barang->harga_jual) }}</strong>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="panel-body">
+                                <x-harga.kalkulator :barang="$barang" :prefill="$prefill" />
+                            </div>
+                        </div>
+
                         <x-harga.riwayat :barang="$barang" />
                     </div>
                 @elseif ($activeDetailTab === 'edit')

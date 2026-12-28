@@ -272,4 +272,82 @@ class KalkulatorDanPerubahanHargaTest extends TestCase
             ->assertSee('value="72000"', false)
             ->assertSee('value="FKT-PREFILL-01"', false);
     }
+
+    public function test_detail_obat_update_harga_panel_renders_calculator_for_standard_and_manual_form_for_consignment(): void
+    {
+        // Barang biasa: tampilkan panel Update Harga dengan kalkulator diskon/PPN/margin
+        $this->actingAs($this->staff)
+            ->get(route('barang.show', ['barang' => $this->obatBiasa, 'tab' => 'harga']))
+            ->assertOk()
+            ->assertSee('id="panelUpdateHarga"', false)
+            ->assertSee('Update Harga')
+            ->assertSee('1. Hitung Harga Beli per Strip (Kalkulator)')
+            ->assertSee('Diskon I (%)')
+            ->assertSee('PPN (%)')
+            ->assertDontSee('Simpan Harga Konsinyasi');
+
+        // Barang KONSINYASI: tampilkan form input manual tanpa kalkulator diskon/PPN/margin
+        $this->actingAs($this->staff)
+            ->get(route('barang.show', ['barang' => $this->obatKonsinyasi, 'tab' => 'harga']))
+            ->assertOk()
+            ->assertSee('id="panelUpdateHarga"', false)
+            ->assertSee('Mode Input Manual Konsinyasi')
+            ->assertSee('Barang Konsinyasi (Input Harga Sendiri)')
+            ->assertSee('Simpan Harga Konsinyasi')
+            ->assertDontSee('Diskon I (%)')
+            ->assertDontSee('Margin Kustom (%)');
+    }
+
+    public function test_consignment_calculate_endpoint_disables_discount_ppn_and_margin_formulas(): void
+    {
+        $response = $this->actingAs($this->apoteker)
+            ->postJson(route('barang.harga.calculate', $this->obatKonsinyasi), [
+                'harga_beli' => 60000,
+                'harga_jual' => 82000,
+            ]);
+
+        $response->assertOk()
+            ->assertJsonPath('data.is_consignment', true)
+            ->assertJsonPath('data.formula_disabled', true)
+            ->assertJsonPath('data.purchase', null)
+            ->assertJsonPath('data.custom_margin', null)
+            ->assertJsonCount(0, 'data.margin_options')
+            ->assertJsonPath('data.consignment.buy_price', 60000)
+            ->assertJsonPath('data.consignment.sell_price', 82000)
+            ->assertJsonPath('data.consignment.commission', 22000);
+    }
+
+    public function test_consignment_update_ignores_formula_fields_and_records_activity_log_atomically(): void
+    {
+        $this->actingAs($this->apoteker)
+            ->from(route('barang.show', ['barang' => $this->obatKonsinyasi, 'tab' => 'harga']))
+            ->put(route('barang.harga.update', $this->obatKonsinyasi), [
+                'harga_beli' => 61000,
+                'harga_jual' => 85000,
+                // Field rumus berikut harus diabaikan sepenuhnya untuk barang Konsinyasi
+                'disc1' => 50,
+                'ppn' => 11,
+                'margin' => 200,
+                'referensi' => 'KNS-MANUAL-01',
+            ])
+            ->assertRedirect(route('barang.show', ['barang' => $this->obatKonsinyasi, 'tab' => 'harga']))
+            ->assertSessionHas('success');
+
+        $this->obatKonsinyasi->refresh();
+        $this->assertSame('61000.00', (string) $this->obatKonsinyasi->harga_beli);
+        $this->assertSame('85000.00', (string) $this->obatKonsinyasi->harga_jual);
+
+        $this->assertDatabaseHas('riwayat_harga', [
+            'id_barang' => $this->obatKonsinyasi->id_barang,
+            'jenis_harga' => 'Harga Beli',
+            'referensi' => 'KNS-MANUAL-01',
+            'harga_baru' => 61000.00,
+        ]);
+
+        $this->assertDatabaseHas('activity_log', [
+            'aktivitas' => 'Harga Jual',
+            'referensi' => $this->obatKonsinyasi->kode_barang,
+            'keterangan' => 'Madu Hitam Pahit Propolis: Rp 75.000 -> Rp 85.000 (Input Manual Konsinyasi)',
+        ]);
+    }
 }

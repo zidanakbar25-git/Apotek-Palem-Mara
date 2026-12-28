@@ -88,12 +88,7 @@ Route::prefix('s/{slot}')
 
         require __DIR__.'/modules/penerimaan.php';
         require __DIR__.'/modules/stok.php';
-
-        Route::get('/daftar-belanja', [ModulePageController::class, 'show'])
-            ->defaults('module', 'belanja')
-            ->middleware('permission:route:belanja')
-            ->name('belanja.index');
-
+        require __DIR__.'/modules/belanja.php';
         require __DIR__.'/modules/opname.php';
 
         Route::get('/konsinyasi', [ModulePageController::class, 'show'])

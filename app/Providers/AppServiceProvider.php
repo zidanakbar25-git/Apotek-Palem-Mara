@@ -2,9 +2,9 @@
 
 namespace App\Providers;
 
-use App\Models\DaftarBelanja;
 use App\Models\StockOpname;
 use App\Models\User;
+use App\Services\DaftarBelanjaService;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Facades\View as ViewFacade;
@@ -54,10 +54,8 @@ class AppServiceProvider extends ServiceProvider
                 }
 
                 try {
-                    if (Schema::hasTable('daftar_belanja')) {
-                        $pendingOrderCount = DaftarBelanja::query()
-                            ->where('status', 'Perlu Dipesan')
-                            ->count();
+                    if (Schema::hasTable('barang') && Schema::hasTable('batch_barang') && Schema::hasTable('daftar_belanja')) {
+                        $pendingOrderCount = app(DaftarBelanjaService::class)->countPendingItems();
                     }
 
                     if ($user->isRole('Apoteker') && Schema::hasTable('stock_opname')) {

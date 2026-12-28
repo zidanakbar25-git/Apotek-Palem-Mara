@@ -330,6 +330,13 @@ class StockService
                     ->where('pemicu', 'Kedaluwarsa')
                     ->where('status', 'Perlu Dipesan')
                     ->delete();
+
+                if ($barang !== null && $barang->activeStock() > (int) $barang->stok_minimum) {
+                    DaftarBelanja::query()
+                        ->where('id_barang', $locked->id_barang)
+                        ->where('status', 'Perlu Dipesan')
+                        ->delete();
+                }
             }
 
             return $kartu;

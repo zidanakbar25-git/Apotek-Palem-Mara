@@ -259,6 +259,8 @@ class PriceCalculatorService
      * Susun ringkasan lengkap kalkulasi harga untuk sebuah barang berdasarkan input kalkulator.
      *
      * @param  array{
+     *     harga_beli?: float|int|string,
+     *     harga_jual?: float|int|string,
      *     unit_price?: float|int|string,
      *     qty?: int|string,
      *     pack_size?: int|string,
@@ -269,7 +271,15 @@ class PriceCalculatorService
      * }  $input
      * @return array{
      *     is_consignment: bool,
-     *     purchase: array{
+     *     formula_disabled: bool,
+     *     consignment: ?array{
+     *         buy_price: int,
+     *         sell_price: int,
+     *         commission: int,
+     *         commission_percent: float,
+     *         is_loss: bool
+     *     },
+     *     purchase: ?array{
      *         unit_price: float,
      *         qty: int,
      *         pack_size: int,
@@ -292,7 +302,7 @@ class PriceCalculatorService
      *         sell_price: int,
      *         profit_per_unit: int
      *     }>,
-     *     custom_margin: array{
+     *     custom_margin: ?array{
      *         margin_percent: float,
      *         sell_price: int,
      *         profit_per_unit: int,
@@ -307,6 +317,21 @@ class PriceCalculatorService
     public function buildCalculationSummary(Barang $barang, array $input): array
     {
         $barang->loadMissing('kategori');
+
+        // Khusus barang jenis KONSINYASI: matikan rumus diskon/PPN/margin, gunakan input manual.
+        if ($barang->jenis_barang === 'Konsinyasi') {
+            $buyPrice = (float) ($input['harga_beli'] ?? $barang->harga_beli);
+            $sellPrice = (float) ($input['harga_jual'] ?? $barang->harga_jual);
+
+            return [
+                'is_consignment' => true,
+                'formula_disabled' => true,
+                'consignment' => $this->calculateConsignmentCommission($buyPrice, $sellPrice),
+                'purchase' => null,
+                'margin_options' => [],
+                'custom_margin' => null,
+            ];
+        }
 
         $minMargin = (float) ($barang->kategori?->margin_min ?? 10.0);
         $maxMargin = (float) ($barang->kategori?->margin_max ?? 30.0);
@@ -336,7 +361,9 @@ class PriceCalculatorService
             : $defaultCustomMargin;
 
         return [
-            'is_consignment' => $barang->jenis_barang === 'Konsinyasi',
+            'is_consignment' => false,
+            'formula_disabled' => false,
+            'consignment' => null,
             'purchase' => $purchase,
             'margin_options' => $this->generateMarginOptions(
                 buyPerUnit: $purchase['buy_per_unit'],

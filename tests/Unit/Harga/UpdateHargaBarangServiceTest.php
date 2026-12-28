@@ -81,4 +81,33 @@ class UpdateHargaBarangServiceTest extends TestCase
             'qty' => 1,
         ]);
     }
+
+    public function test_consignment_update_rolls_back_barang_if_logging_fails(): void
+    {
+        $failingLogger = $this->createMock(PriceChangeLoggerService::class);
+        $failingLogger->method('recordPriceChanges')
+            ->willThrowException(new \RuntimeException('Simulasi gagal tulis log'));
+
+        $service = new UpdateHargaBarangService(
+            calculator: new PriceCalculatorService,
+            logger: $failingLogger,
+        );
+
+        $originalBuy = (string) $this->obatKonsinyasi->harga_beli;
+        $originalSell = (string) $this->obatKonsinyasi->harga_jual;
+
+        try {
+            $service->execute($this->obatKonsinyasi, $this->apoteker, [
+                'harga_beli' => 99000,
+                'harga_jual' => 125000,
+            ]);
+            $this->fail('Seharusnya melempar RuntimeException saat logger gagal.');
+        } catch (\RuntimeException) {
+            // Expected rollback
+        }
+
+        $this->obatKonsinyasi->refresh();
+        $this->assertSame($originalBuy, (string) $this->obatKonsinyasi->harga_beli);
+        $this->assertSame($originalSell, (string) $this->obatKonsinyasi->harga_jual);
+    }
 }

@@ -138,6 +138,12 @@ class StockController extends Controller
             $alasan .= ' — '.trim((string) $validated['catatan']);
         }
 
+        $redirectTarget = match ($validated['redirect_to'] ?? null) {
+            'belanja' => 'belanja.index',
+            'stok' => 'stok.index',
+            default => 'stok.expired',
+        };
+
         try {
             $this->stockService->quarantineExpired(
                 batch: $batch,
@@ -146,12 +152,12 @@ class StockController extends Controller
             );
         } catch (InvalidArgumentException $e) {
             return redirect()
-                ->route('stok.expired')
+                ->route($redirectTarget)
                 ->with('error', $e->getMessage());
         }
 
         return redirect()
-            ->route('stok.expired')
+            ->route($redirectTarget)
             ->with('success', "Batch {$batch->nomor_batch} berhasil dikeluarkan (stok menjadi 0 dan tercatat di kartu stok).");
     }
 }

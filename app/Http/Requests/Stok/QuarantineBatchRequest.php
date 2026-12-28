@@ -20,6 +20,7 @@ class QuarantineBatchRequest extends FormRequest
         return [
             'tindakan' => ['required', Rule::in(['Dimusnahkan', 'Diretur ke Supplier'])],
             'catatan' => ['nullable', 'string', 'max:255'],
+            'redirect_to' => ['nullable', 'string', Rule::in(['belanja', 'stok', 'expired'])],
         ];
     }
 

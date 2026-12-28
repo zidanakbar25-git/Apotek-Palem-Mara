@@ -1,3 +1,4 @@
+import { initDaftarBelanjaModule } from './daftar-belanja';
 import { initHargaModule } from './harga-calculator';
 import { initStockOpnameModule } from './stock-opname';
 
@@ -296,4 +297,5 @@ document.addEventListener('DOMContentLoaded', () => {
     initFlashToasts();
     initHargaModule();
     initStockOpnameModule();
+    initDaftarBelanjaModule();
 });

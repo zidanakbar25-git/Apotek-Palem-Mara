@@ -2,6 +2,7 @@
 
 namespace App\Http\Requests\Harga;
 
+use App\Models\Barang;
 use Illuminate\Foundation\Http\FormRequest;
 
 class CalculateHargaRequest extends FormRequest
@@ -16,6 +17,15 @@ class CalculateHargaRequest extends FormRequest
      */
     public function rules(): array
     {
+        /** @var Barang|null $barang */
+        $barang = $this->route('barang');
+        if ($barang instanceof Barang && $barang->jenis_barang === 'Konsinyasi') {
+            return [
+                'harga_beli' => ['required', 'numeric', 'min:0'],
+                'harga_jual' => ['required', 'numeric', 'min:0'],
+            ];
+        }
+
         return [
             'unit_price' => ['required', 'numeric', 'min:0'],
             'qty' => ['required', 'integer', 'min:1'],
@@ -33,6 +43,12 @@ class CalculateHargaRequest extends FormRequest
     public function messages(): array
     {
         return [
+            'harga_beli.required' => 'Harga beli / setor konsinyasi wajib diisi.',
+            'harga_beli.numeric' => 'Harga beli konsinyasi harus berupa angka.',
+            'harga_beli.min' => 'Harga beli konsinyasi tidak boleh negatif.',
+            'harga_jual.required' => 'Harga jual konsinyasi wajib diisi.',
+            'harga_jual.numeric' => 'Harga jual konsinyasi harus berupa angka.',
+            'harga_jual.min' => 'Harga jual konsinyasi tidak boleh negatif.',
             'unit_price.required' => 'Harga beli per kemasan wajib diisi.',
             'unit_price.numeric' => 'Harga beli per kemasan harus berupa angka.',
             'unit_price.min' => 'Harga beli per kemasan tidak boleh negatif.',

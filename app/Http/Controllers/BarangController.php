@@ -67,6 +67,8 @@ class BarangController extends Controller
         }
 
         $prefill = array_filter([
+            'harga_beli' => $request->query('harga_beli'),
+            'harga_jual' => $request->query('harga_jual'),
             'unit_price' => $request->query('unit_price'),
             'qty' => $request->query('qty'),
             'pack_size' => $request->query('pack_size'),
