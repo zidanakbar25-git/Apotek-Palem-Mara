@@ -42,6 +42,7 @@ class BarangCardDetailPhotoTest extends TestCase
             ->assertSee('Paracetamol 500mg')
             ->assertSee('Update Harga')
             ->assertSee('Harga Manual')
+            ->assertSee('Semua Golongan')
             ->assertSee('Semua Kondisi Stok');
 
         $this->actingAs($this->staff)
@@ -65,6 +66,9 @@ class BarangCardDetailPhotoTest extends TestCase
             ->get(route('barang.show', ['barang' => $obat, 'tab' => 'ringkasan']))
             ->assertOk()
             ->assertSee('Paracetamol 500mg')
+            ->assertSee('Edit Obat')
+            ->assertSee('Update Harga')
+            ->assertSee('Tambah Foto')
             ->assertSee('Ringkasan &amp; Batch', false)
             ->assertSee('Update Harga &amp; Kalkulator', false)
             ->assertSee('Edit Data Obat')

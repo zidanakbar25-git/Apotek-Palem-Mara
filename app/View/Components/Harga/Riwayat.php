@@ -19,8 +19,24 @@ class Riwayat extends Component
         public Barang $barang,
         public int $limit = 20,
     ) {
-        $this->barang->loadMissing('satuanJual');
+        if (! $this->barang->relationLoaded('satuanJual') && $this->barang->exists) {
+            $this->barang->loadMissing('satuanJual');
+        }
         $this->satuanJual = (string) ($this->barang->satuanJual?->nama_satuan ?? 'Satuan');
+
+        if ($this->barang->relationLoaded('riwayatHarga')) {
+            /** @var Collection<int, RiwayatHarga> $loaded */
+            $loaded = new Collection($this->barang->riwayatHarga->take(max(1, $this->limit))->all());
+            $this->records = $loaded;
+
+            return;
+        }
+
+        if (! $this->barang->exists) {
+            $this->records = new Collection;
+
+            return;
+        }
 
         $this->records = $this->barang->riwayatHarga()
             ->with('user')

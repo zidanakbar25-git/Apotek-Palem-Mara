@@ -1,3 +1,4 @@
+import { initBarangDetailModule } from './barang-detail';
 import { initHargaModule } from './harga-calculator';
 import { initStockOpnameModule } from './stock-opname';
 
@@ -296,4 +297,5 @@ document.addEventListener('DOMContentLoaded', () => {
     initFlashToasts();
     initHargaModule();
     initStockOpnameModule();
+    initBarangDetailModule();
 });

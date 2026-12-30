@@ -45,7 +45,9 @@ class Kalkulator extends Component
     ) {
         $calculator ??= app(PriceCalculatorService::class);
 
-        $this->barang->loadMissing(['kategori', 'satuanBeli', 'satuanJual']);
+        if ($this->barang->exists) {
+            $this->barang->loadMissing(['kategori', 'satuanBeli', 'satuanJual']);
+        }
 
         $this->isConsignment = $this->barang->jenis_barang === 'Konsinyasi';
         $this->satuanBeli = (string) ($this->barang->satuanBeli?->nama_satuan ?? 'Kemasan');
@@ -54,9 +56,15 @@ class Kalkulator extends Component
         $this->minMargin = (float) ($this->barang->kategori?->margin_min ?? 10.0);
         $this->maxMargin = (float) ($this->barang->kategori?->margin_max ?? 30.0);
 
-        $lastReceipt = $this->barang->detailPenerimaan()
-            ->latest('id_detail_penerimaan')
-            ->first();
+        if ($this->barang->relationLoaded('detailPenerimaan')) {
+            $lastReceipt = $this->barang->detailPenerimaan->first();
+        } elseif ($this->barang->exists) {
+            $lastReceipt = $this->barang->detailPenerimaan()
+                ->latest('id_detail_penerimaan')
+                ->first();
+        } else {
+            $lastReceipt = null;
+        }
 
         $defaultPackSize = max(1, (int) $this->barang->isi_per_kemasan);
         $defaultUnitPrice = $lastReceipt !== null

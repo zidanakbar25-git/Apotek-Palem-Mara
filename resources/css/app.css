@@ -1176,6 +1176,59 @@
         box-shadow: var(--shadow-sm);
     }
 
+    .catalog-quick-chips {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 0.45rem;
+        padding: 0.65rem 1.1rem;
+        border-bottom: 1px solid var(--color-border);
+        background: var(--color-bg);
+    }
+
+    .catalog-chip {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.4rem;
+        padding: 0.3rem 0.68rem;
+        border-radius: var(--radius-pill);
+        border: 1px solid var(--color-border);
+        background: var(--color-surface);
+        color: var(--color-text-muted);
+        font-size: 0.74rem;
+        font-weight: 600;
+        text-decoration: none;
+        transition: var(--transition);
+    }
+
+    .catalog-chip strong {
+        font-weight: 800;
+        color: var(--color-text-primary);
+    }
+
+    .catalog-chip:hover {
+        border-color: var(--color-primary);
+        color: var(--color-primary-ink);
+    }
+
+    .catalog-chip.active {
+        background: var(--color-tint);
+        border-color: var(--color-primary);
+        color: var(--color-primary-ink);
+    }
+
+    .catalog-chip.active strong {
+        color: var(--color-primary-ink);
+    }
+
+    .catalog-chip-warn strong {
+        color: var(--color-warning);
+    }
+
+    .catalog-chip-danger strong {
+        color: var(--color-danger);
+    }
+
     .catalog-grid {
         display: grid;
         grid-template-columns: repeat(auto-fill, minmax(255px, 1fr));
@@ -1258,6 +1311,30 @@
         gap: 0.45rem;
         flex: 1;
         width: 100%;
+    }
+
+    .drug-card-meta {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.32rem;
+        margin-top: 0.1rem;
+    }
+
+    .drug-meta-pill {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.25rem;
+        max-width: 100%;
+        padding: 0.14rem 0.45rem;
+        border-radius: 6px;
+        background: var(--color-bg);
+        border: 1px solid var(--color-border);
+        color: var(--color-text-muted);
+        font-size: 0.68rem;
+        font-weight: 600;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
     }
 
     .drug-card-footer {

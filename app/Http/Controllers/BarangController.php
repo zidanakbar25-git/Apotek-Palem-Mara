@@ -2,42 +2,31 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Requests\Barang\SaveBarangRequest;
+use App\Http\Requests\Barang\UploadFotoBarangRequest;
 use App\Models\Barang;
 use App\Models\Kategori;
 use App\Models\Satuan;
 use App\Models\Supplier;
 use App\Models\User;
+use App\Services\Barang\BarangCatalogService;
+use App\Services\Barang\BarangDetailService;
+use App\Services\Barang\BarangPhotoService;
 use App\Services\Harga\PriceChangeLoggerService;
+use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
-use Illuminate\Http\UploadedFile;
-use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Storage;
-use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
 use Illuminate\View\View;
 use Symfony\Component\HttpFoundation\BinaryFileResponse;
 
 class BarangController extends Controller
 {
-    /** @var list<string> */
-    private const JENIS = [
-        'Obat Biasa',
-        'Konsinyasi',
-        'Prekursor',
-        'Alat Kesehatan',
-    ];
-
-    /** @var list<string> */
-    private const GOLONGAN = [
-        'Bebas',
-        'Bebas Terbatas',
-        'Keras',
-    ];
-
     public function __construct(
-        private readonly PriceChangeLoggerService $priceLogger,
+        public BarangDetailService $detailService,
+        public BarangPhotoService $photoService,
+        public PriceChangeLoggerService $priceLogger,
     ) {}
 
     /**
@@ -45,47 +34,19 @@ class BarangController extends Controller
      */
     public function show(Request $request, Barang $barang): View
     {
-        $barang->load([
-            'kategori',
-            'supplier',
-            'satuanBeli',
-            'satuanJual',
-            'batchBarang' => fn ($query) => $query->orderBy('tanggal_kadaluarsa')->orderBy('id_batch_barang'),
-            'riwayatHarga' => fn ($query) => $query->with('user')->latest('tanggal_perubahan')->latest('id_riwayat_harga'),
-        ]);
+        /** @var User|null $viewer */
+        $viewer = $request->user();
 
-        $requestedTab = (string) $request->query('tab', 'ringkasan');
-        $allowedTabs = ['ringkasan', 'harga', 'edit'];
-        $activeDetailTab = in_array($requestedTab, $allowedTabs, true) ? $requestedTab : 'ringkasan';
+        $detailPayload = $this->detailService->buildDetailPayload(
+            barang: $barang,
+            viewer: $viewer,
+            requestedTab: (string) $request->query('tab', 'ringkasan'),
+            queryParams: $request->query(),
+        );
 
-        if ($activeDetailTab === 'harga' && ! ($request->user()?->hasPermission('barang:price') ?? false)) {
-            $activeDetailTab = 'ringkasan';
-        }
-
-        if ($activeDetailTab === 'edit' && ! ($request->user()?->hasPermission('barang:crud') ?? false)) {
-            $activeDetailTab = 'ringkasan';
-        }
-
-        $prefill = array_filter([
-            'unit_price' => $request->query('unit_price'),
-            'qty' => $request->query('qty'),
-            'pack_size' => $request->query('pack_size'),
-            'disc1' => $request->query('disc1'),
-            'disc2' => $request->query('disc2'),
-            'ppn' => $request->query('ppn'),
-            'custom_margin' => $request->query('custom_margin'),
-            'referensi' => $request->query('referensi'),
-        ], static fn (mixed $val): bool => $val !== null && $val !== '');
-
-        return view('barang.show', array_merge($this->formOptions(), [
+        return view('barang.show', array_merge($this->formOptions(), $detailPayload, [
             'pageTitle' => 'Data Obat & Master',
             'pageSubtitle' => 'Katalog obat, harga jual, supplier, satuan, dan kategori margin.',
-            'barang' => $barang,
-            'activeDetailTab' => $activeDetailTab,
-            'prefill' => $prefill,
-            'nearEdThreshold' => Carbon::now('Asia/Jakarta')->addDays(90)->endOfDay(),
-            'canCrudBarang' => $request->user()?->hasPermission('barang:crud') ?? false,
-            'canEditPrice' => $request->user()?->hasPermission('barang:price') ?? false,
         ]));
     }
 
@@ -96,15 +57,15 @@ class BarangController extends Controller
         ]));
     }
 
-    public function store(Request $request): RedirectResponse
+    public function store(SaveBarangRequest $request): RedirectResponse
     {
-        $data = $request->validate($this->rules(), $this->messages());
+        $data = $request->validated();
         $this->ensureNotDuplicate($data['nama_barang'], $data['kandungan']);
 
         unset($data['foto']);
 
         if ($request->hasFile('foto')) {
-            $data['foto_url'] = $this->storePhotoFile($request->file('foto'));
+            $data['foto_url'] = $this->photoService->storeFile($request->file('foto'));
         }
 
         $barang = Barang::create($data);
@@ -128,17 +89,16 @@ class BarangController extends Controller
         ));
     }
 
-    public function update(Request $request, Barang $barang): RedirectResponse
+    public function update(SaveBarangRequest $request, Barang $barang): RedirectResponse
     {
-        $isInlineDetailEdit = $request->input('_redirect') === 'show';
-        $data = $request->validate($this->rules($barang, $isInlineDetailEdit), $this->messages());
+        $isInlineDetailEdit = $request->isInlineDetailEdit();
+        $data = $request->validated();
         $this->ensureNotDuplicate($data['nama_barang'], $data['kandungan'], $barang->id_barang);
 
         unset($data['foto']);
 
         if ($request->hasFile('foto')) {
-            $this->deleteStoredPhotoIfLocal($barang->foto_url);
-            $data['foto_url'] = $this->storePhotoFile($request->file('foto'));
+            $data['foto_url'] = $this->photoService->storeFile($request->file('foto'), $barang->foto_url);
         }
 
         $oldBuyPrice = round((float) $barang->harga_beli, 2);
@@ -167,19 +127,15 @@ class BarangController extends Controller
             }
         });
 
-        if ($isInlineDetailEdit) {
-            return redirect()
-                ->route('barang.show', ['barang' => $barang, 'tab' => 'ringkasan'])
-                ->with('success', "Data obat \"{$barang->nama_barang}\" berhasil diperbarui.");
-        }
+        $messageLabel = $isInlineDetailEdit ? 'Data obat' : 'Data barang';
 
         return redirect()
             ->route('barang.show', ['barang' => $barang, 'tab' => 'ringkasan'])
-            ->with('success', "Data barang \"{$barang->nama_barang}\" berhasil diperbarui.");
+            ->with('success', "{$messageLabel} \"{$barang->nama_barang}\" berhasil diperbarui.");
     }
 
     /**
-     * Aktifkan atau nonaktifkan obat tanpa menghapus riwayat transaksi.
+     * Aktifkan atau nonaktifkan obat tanpa menghapus riwayat transaksi (FR-011).
      */
     public function toggleStatus(Barang $barang): RedirectResponse
     {
@@ -191,7 +147,6 @@ class BarangController extends Controller
 
     public function destroy(Barang $barang): RedirectResponse
     {
-        // Nonaktifkan barang, bukan menghapus riwayatnya.
         $barang->update(['status' => 'Nonaktif']);
 
         return redirect()
@@ -202,24 +157,9 @@ class BarangController extends Controller
     /**
      * Unggah atau ganti foto obat (JPG/PNG/WebP maks 2 MB) ke storage/app/public/obat.
      */
-    public function uploadFoto(Request $request, Barang $barang): RedirectResponse
+    public function uploadFoto(UploadFotoBarangRequest $request, Barang $barang): RedirectResponse
     {
-        $request->validate(
-            [
-                'foto' => ['required', 'file', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048'],
-            ],
-            [
-                'foto.required' => 'Pilih berkas foto obat terlebih dahulu.',
-                'foto.image' => 'Berkas harus berupa gambar (JPG, PNG, atau WebP).',
-                'foto.mimes' => 'Format foto harus JPG, PNG, atau WebP.',
-                'foto.max' => 'Ukuran foto maksimal 2 MB.',
-            ]
-        );
-
-        $this->deleteStoredPhotoIfLocal($barang->foto_url);
-        $storedPath = $this->storePhotoFile($request->file('foto'));
-
-        $barang->update(['foto_url' => $storedPath]);
+        $this->photoService->replaceForBarang($barang, $request->file('foto'));
 
         return back()->with('success', "Foto obat {$barang->nama_barang} berhasil disimpan.");
     }
@@ -229,8 +169,7 @@ class BarangController extends Controller
      */
     public function deleteFoto(Barang $barang): RedirectResponse
     {
-        $this->deleteStoredPhotoIfLocal($barang->foto_url);
-        $barang->update(['foto_url' => null]);
+        $this->photoService->deleteForBarang($barang);
 
         return back()->with('success', "Foto obat {$barang->nama_barang} berhasil dihapus.");
     }
@@ -240,20 +179,18 @@ class BarangController extends Controller
      */
     public function serveFoto(string $filename): BinaryFileResponse
     {
-        $safeName = basename($filename);
-        $relativePath = 'obat/'.$safeName;
-
-        if (! Storage::disk('public')->exists($relativePath)) {
+        $absolutePath = $this->photoService->resolveAbsolutePath($filename);
+        if ($absolutePath === null) {
             abort(404);
         }
 
-        return response()->file(Storage::disk('public')->path($relativePath), [
+        return response()->file($absolutePath, [
             'Cache-Control' => 'public, max-age=86400',
         ]);
     }
 
     /**
-     * Cegah pendaftaran barang ganda dengan nama dan kandungan yang sama (FR-009 / v3).
+     * Cegah pendaftaran barang ganda dengan nama dan kandungan yang sama (FR-009).
      *
      * @throws ValidationException
      */
@@ -275,26 +212,6 @@ class BarangController extends Controller
         }
     }
 
-    private function storePhotoFile(UploadedFile $file): string
-    {
-        $path = Storage::disk('public')->putFile('obat', $file);
-
-        return is_string($path) ? $path : '';
-    }
-
-    private function deleteStoredPhotoIfLocal(?string $fotoUrl): void
-    {
-        $raw = trim((string) ($fotoUrl ?? ''));
-        if ($raw === '' || str_starts_with($raw, 'http://') || str_starts_with($raw, 'https://') || str_starts_with($raw, 'data:')) {
-            return;
-        }
-
-        $relativePath = str_starts_with($raw, 'obat/') ? $raw : 'obat/'.basename($raw);
-        if (Storage::disk('public')->exists($relativePath)) {
-            Storage::disk('public')->delete($relativePath);
-        }
-    }
-
     private function suggestNextKode(): string
     {
         $nextNumber = ((int) Barang::withTrashed()->max('id_barang')) + 1;
@@ -303,7 +220,13 @@ class BarangController extends Controller
     }
 
     /**
-     * @return array<string, mixed>
+     * @return array{
+     *     kategoris: Collection<int, Kategori>,
+     *     suppliers: Collection<int, Supplier>,
+     *     satuans: Collection<int, Satuan>,
+     *     jenisBarang: list<string>,
+     *     golonganObat: list<string>
+     * }
      */
     private function formOptions(): array
     {
@@ -311,63 +234,8 @@ class BarangController extends Controller
             'kategoris' => Kategori::orderBy('id_kategori')->get(),
             'suppliers' => Supplier::orderBy('nama_supplier')->get(),
             'satuans' => Satuan::orderBy('nama_satuan')->get(),
-            'jenisBarang' => self::JENIS,
-            'golonganObat' => self::GOLONGAN,
-        ];
-    }
-
-    /**
-     * @return array<string, array<int, mixed>>
-     */
-    private function rules(?Barang $barang = null, bool $inlineDetailEdit = false): array
-    {
-        $rules = [
-            'kode_barang' => [
-                $inlineDetailEdit ? 'sometimes' : 'required',
-                'string',
-                'max:30',
-                Rule::unique('barang', 'kode_barang')
-                    ->ignore($barang?->id_barang, 'id_barang'),
-            ],
-            'nama_barang' => ['required', 'string', 'max:150'],
-            'kandungan' => ['required', 'string', 'max:200'],
-            'bentuk_sediaan' => ['required', 'string', 'max:60'],
-            'jenis_barang' => ['required', Rule::in(self::JENIS)],
-            'golongan_obat' => ['required', Rule::in(self::GOLONGAN)],
-            'id_kategori' => ['required', 'exists:kategori,id_kategori'],
-            'id_supplier' => ['required', 'exists:supplier,id_supplier'],
-            'id_satuan_beli' => ['required', 'exists:satuan,id_satuan'],
-            'id_satuan_jual' => ['required', 'exists:satuan,id_satuan'],
-            'isi_per_kemasan' => ['required', 'integer', 'min:1'],
-            'stok_minimum' => ['required', 'integer', 'min:0'],
-            'foto' => ['nullable', 'file', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048'],
-            'foto_url' => ['nullable', 'string'],
-        ];
-
-        if (! $inlineDetailEdit) {
-            $rules['harga_beli'] = ['required', 'numeric', 'min:0'];
-            $rules['harga_jual'] = ['required', 'numeric', 'min:0'];
-            $rules['status'] = ['required', Rule::in(['Aktif', 'Nonaktif'])];
-        } else {
-            $rules['harga_beli'] = ['sometimes', 'numeric', 'min:0'];
-            $rules['harga_jual'] = ['sometimes', 'numeric', 'min:0'];
-            $rules['status'] = ['sometimes', Rule::in(['Aktif', 'Nonaktif'])];
-        }
-
-        return $rules;
-    }
-
-    /**
-     * @return array<string, string>
-     */
-    private function messages(): array
-    {
-        return [
-            'kode_barang.unique' => 'Kode barang sudah digunakan oleh obat lain.',
-            'isi_per_kemasan.min' => 'Isi per kemasan harus lebih besar dari 0.',
-            'foto.image' => 'Berkas foto harus berupa gambar (JPG, PNG, atau WebP).',
-            'foto.mimes' => 'Format foto harus JPG, PNG, atau WebP.',
-            'foto.max' => 'Ukuran foto maksimal 2 MB.',
+            'jenisBarang' => BarangCatalogService::JENIS_OPTIONS,
+            'golonganObat' => BarangCatalogService::GOLONGAN_OPTIONS,
         ];
     }
 }
